@@ -1,0 +1,926 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Danniel - Daman Textiles</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;600;700&family=Inter:wght@300;400;500;600&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --accent: #5050A0;
+    --accent-light: #7070c0;
+    --accent-dark: #343480;
+    --accent-glow: rgba(80,80,160,0.18);
+    --bg: #0e0e16;
+    --bg2: #131320;
+    --bg3: #181828;
+    --bg4: #1e1e32;
+    --border: rgba(80,80,160,0.22);
+    --text: #e8e8f4;
+    --text2: #9898c0;
+    --text3: #5c5c88;
+    --gold: #c9a84c;
+    --gold-bg: rgba(201,168,76,0.12);
+    --success: #3dbf7e;
+    --danger: #e05555;
+    --radius: 12px;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { background: var(--bg); color: var(--text); font-family: 'Inter', sans-serif; font-size: 14px; min-height: 100vh; }
+
+  .header { background: linear-gradient(135deg, var(--bg2) 0%, var(--bg3) 100%); border-bottom: 1px solid var(--border); padding: 18px 24px 14px; position: sticky; top: 0; z-index: 100; }
+  .header-top { display: flex; align-items: center; gap: 16px; }
+  .avatar { width: 46px; height: 46px; border-radius: 50%; background: linear-gradient(135deg, var(--accent), var(--accent-dark)); display: flex; align-items: center; justify-content: center; font-family: 'DM Mono', monospace; font-size: 13px; font-weight: 500; color: #fff; letter-spacing: 1px; flex-shrink: 0; border: 2px solid var(--accent-light); }
+  .header-info { flex: 1; }
+  .header-name { font-family: 'Cormorant Garamond', serif; font-size: 22px; font-weight: 700; color: var(--text); line-height: 1; }
+  .header-role { font-size: 11px; color: var(--text2); margin-top: 3px; letter-spacing: 0.5px; text-transform: uppercase; }
+  .header-chips { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .chip { font-family: 'DM Mono', monospace; font-size: 11px; padding: 3px 10px; border-radius: 20px; border: 1px solid var(--border); color: var(--text2); background: var(--bg3); }
+  .sync-pill { font-family: 'DM Mono', monospace; font-size: 11px; padding: 3px 10px; border-radius: 20px; display: flex; align-items: center; gap: 5px; }
+  .sync-pill.live { background: rgba(61,191,126,0.12); border: 1px solid rgba(61,191,126,0.3); color: var(--success); }
+  .sync-pill.synced { background: rgba(80,80,160,0.12); border: 1px solid var(--border); color: var(--accent-light); }
+  .sync-pill.failed { background: rgba(224,85,85,0.12); border: 1px solid rgba(224,85,85,0.3); color: var(--danger); }
+  .sync-dot { width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
+  .sync-dot.pulse { animation: pulse 1.5s infinite; }
+  @keyframes pulse { 0%,100%{opacity:1}50%{opacity:0.4} }
+
+  .progress-strip { padding: 12px 24px 0; background: var(--bg2); border-bottom: 1px solid var(--border); }
+  .progress-info { display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px; }
+  .progress-label { font-size: 12px; color: var(--text2); }
+  .progress-count { font-family: 'DM Mono', monospace; font-size: 12px; color: var(--accent-light); }
+  .progress-bar-wrap { height: 3px; background: var(--bg4); border-radius: 2px; margin-bottom: 12px; }
+  .progress-bar-fill { height: 100%; background: linear-gradient(90deg, var(--accent), var(--accent-light)); border-radius: 2px; transition: width 0.5s ease; }
+  .strip-footer { display: flex; align-items: center; justify-content: space-between; padding-bottom: 12px; }
+  .new-day-btn { font-family: 'DM Mono', monospace; font-size: 11px; padding: 5px 14px; border-radius: 20px; border: 1px solid var(--border); background: transparent; color: var(--text2); cursor: pointer; transition: all 0.2s; }
+  .new-day-btn:hover { border-color: var(--accent); color: var(--accent-light); }
+
+  .tabs { display: flex; overflow-x: auto; background: var(--bg2); border-bottom: 1px solid var(--border); scrollbar-width: none; }
+  .tabs::-webkit-scrollbar { display: none; }
+  .tab { padding: 10px 18px; font-size: 12px; font-weight: 500; color: var(--text3); cursor: pointer; white-space: nowrap; border-bottom: 2px solid transparent; transition: all 0.2s; letter-spacing: 0.3px; }
+  .tab:hover { color: var(--text2); }
+  .tab.active { color: var(--accent-light); border-bottom-color: var(--accent); }
+
+  .content { padding: 20px 24px; max-width: 700px; margin: 0 auto; }
+  .tab-panel { display: none; }
+  .tab-panel.active { display: block; }
+
+  .section-card { background: var(--bg2); border: 1px solid var(--border); border-radius: var(--radius); margin-bottom: 16px; overflow: hidden; }
+  .section-header { padding: 14px 18px; display: flex; align-items: center; justify-content: space-between; cursor: pointer; border-bottom: 1px solid var(--border); }
+  .section-title { font-size: 13px; font-weight: 600; color: var(--accent-light); letter-spacing: 0.3px; }
+  .section-count { font-family: 'DM Mono', monospace; font-size: 11px; color: var(--text3); }
+  .section-body { padding: 10px 0; }
+
+  .task-item { display: flex; align-items: flex-start; gap: 12px; padding: 9px 18px; cursor: pointer; transition: background 0.15s; border-radius: 6px; margin: 0 6px; }
+  .task-item:hover { background: var(--bg3); }
+  .task-item.done .task-text { text-decoration: line-through; color: var(--text3); }
+  .task-check { width: 18px; height: 18px; border: 1.5px solid var(--border); border-radius: 4px; flex-shrink: 0; margin-top: 1px; display: flex; align-items: center; justify-content: center; transition: all 0.2s; }
+  .task-item.done .task-check { background: var(--accent); border-color: var(--accent); }
+  .task-check svg { display: none; }
+  .task-item.done .task-check svg { display: block; }
+  .task-text { font-size: 13px; color: var(--text); line-height: 1.45; }
+  .monday-badge { font-family: 'DM Mono', monospace; font-size: 10px; padding: 2px 7px; border-radius: 10px; background: var(--gold-bg); border: 1px solid rgba(201,168,76,0.3); color: var(--gold); margin-left: 6px; letter-spacing: 0.3px; }
+
+  .overview-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; margin-bottom: 20px; }
+  .stat-card { background: var(--bg2); border: 1px solid var(--border); border-radius: var(--radius); padding: 16px; }
+  .stat-label { font-size: 11px; color: var(--text3); text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 6px; }
+  .stat-value { font-family: 'DM Mono', monospace; font-size: 22px; color: var(--accent-light); }
+  .stat-sub { font-size: 11px; color: var(--text3); margin-top: 3px; }
+
+  .chart-card { background: var(--bg2); border: 1px solid var(--border); border-radius: var(--radius); padding: 18px; margin-bottom: 16px; }
+  .chart-title { font-size: 12px; color: var(--text2); margin-bottom: 14px; font-weight: 500; }
+  .chart-bars { display: flex; align-items: flex-end; gap: 8px; height: 80px; }
+  .chart-bar-wrap { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 5px; }
+  .chart-bar { width: 100%; border-radius: 3px 3px 0 0; background: var(--accent-dark); transition: height 0.5s ease; min-height: 3px; }
+  .chart-bar.today { background: var(--accent-light); }
+  .chart-day { font-family: 'DM Mono', monospace; font-size: 10px; color: var(--text3); }
+  .chart-pct { font-family: 'DM Mono', monospace; font-size: 10px; color: var(--text2); }
+
+  .log-input-wrap { padding: 10px 18px; }
+  .log-input { width: 100%; background: var(--bg3); border: 1px solid var(--border); border-radius: 8px; padding: 9px 14px; color: var(--text); font-family: 'Inter', sans-serif; font-size: 13px; outline: none; transition: border-color 0.2s; resize: none; }
+  .log-input:focus { border-color: var(--accent); }
+  .log-btn { margin-top: 8px; padding: 7px 16px; background: var(--accent); border: none; border-radius: 8px; color: #fff; font-family: 'Inter', sans-serif; font-size: 13px; font-weight: 500; cursor: pointer; transition: background 0.2s; }
+  .log-btn:hover { background: var(--accent-light); }
+  .log-entries { padding: 6px 18px 4px; }
+  .log-entry { font-size: 12px; color: var(--text2); padding: 5px 0; border-bottom: 1px solid var(--border); display: flex; justify-content: space-between; gap: 10px; }
+  .log-entry:last-child { border-bottom: none; }
+  .log-time { font-family: 'DM Mono', monospace; font-size: 11px; color: var(--text3); flex-shrink: 0; }
+
+  .note-textarea { width: 100%; background: var(--bg3); border: 1px solid var(--border); border-radius: 8px; padding: 12px 14px; color: var(--text); font-family: 'Inter', sans-serif; font-size: 13px; outline: none; resize: vertical; min-height: 100px; transition: border-color 0.2s; }
+  .note-textarea:focus { border-color: var(--accent); }
+  .note-label { font-size: 11px; color: var(--text3); text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 6px; }
+  .reminders-list { list-style: none; }
+  .reminders-list li { padding: 8px 0; border-bottom: 1px solid var(--border); font-size: 13px; color: var(--text2); display: flex; align-items: flex-start; gap: 8px; }
+  .reminders-list li:last-child { border-bottom: none; }
+  .rem-dot { width: 5px; height: 5px; border-radius: 50%; background: var(--accent); margin-top: 5px; flex-shrink: 0; }
+
+  .role-section { margin-bottom: 20px; }
+  .role-section-title { font-size: 12px; font-weight: 600; color: var(--accent-light); text-transform: uppercase; letter-spacing: 0.8px; margin-bottom: 10px; padding-bottom: 6px; border-bottom: 1px solid var(--border); }
+  .role-item { padding: 7px 0; font-size: 13px; color: var(--text2); display: flex; align-items: flex-start; gap: 8px; border-bottom: 1px solid rgba(80,80,160,0.08); }
+  .role-item:last-child { border-bottom: none; }
+  .role-dot { width: 5px; height: 5px; border-radius: 50%; background: var(--accent); margin-top: 5px; flex-shrink: 0; }
+
+  .assigned-item { padding: 12px 18px; border-bottom: 1px solid var(--border); }
+  .assigned-item:last-child { border-bottom: none; }
+  .assigned-task { font-size: 13px; color: var(--text); margin-bottom: 4px; }
+  .assigned-meta { font-family: 'DM Mono', monospace; font-size: 11px; color: var(--text3); }
+  .assigned-empty { padding: 24px 18px; text-align: center; font-size: 13px; color: var(--text3); }
+  .section-note { font-size: 11px; color: var(--text3); padding: 6px 18px 0; font-style: italic; }
+
+  .modal-overlay { display:none; position:fixed; top:0; left:0; width:100%; height:100%; background:rgba(0,0,0,0.75); z-index:1000; align-items:center; justify-content:center; }
+  .modal-overlay.open { display:flex; }
+  .modal-box { background:var(--bg2,#181828); border:1px solid var(--border,rgba(255,255,255,0.1)); border-radius:12px; width:90%; max-width:500px; max-height:80vh; overflow-y:auto; }
+  .modal-header { padding:16px 20px; border-bottom:1px solid var(--border,rgba(255,255,255,0.1)); display:flex; align-items:center; justify-content:space-between; position:sticky; top:0; background:var(--bg2,#181828); z-index:1; }
+  .modal-title { font-size:14px; font-weight:600; color:var(--text,#fff); }
+  .modal-close { background:none; border:none; color:var(--text2,#999); font-size:20px; cursor:pointer; padding:0 4px; line-height:1; }
+  .modal-body { padding:16px 20px; }
+  .modal-section-label { font-size:10px; color:var(--accent,#888); text-transform:uppercase; letter-spacing:0.8px; margin:12px 0 6px; }
+  .modal-task { display:flex; align-items:flex-start; gap:8px; padding:6px 0; border-bottom:1px solid rgba(255,255,255,0.05); font-size:13px; }
+  .modal-task:last-child { border-bottom:none; }
+  .modal-task-icon { flex-shrink:0; margin-top:1px; }
+  .modal-task-text { color:var(--text,#fff); line-height:1.4; }
+  .modal-task.done .modal-task-text { text-decoration:line-through; opacity:0.45; }
+  .modal-empty { font-size:13px; color:var(--text-muted,#666); padding:20px 0; text-align:center; }
+</style>
+</head>
+<body>
+
+<div class="modal-overlay" id="historyModal" onclick="closeHistoryModal(event)">
+  <div class="modal-box">
+    <div class="modal-header">
+      <div class="modal-title" id="modalTitle">Day History</div>
+      <button class="modal-close" onclick="document.getElementById('historyModal').classList.remove('open')">&#10005;</button>
+    </div>
+    <div class="modal-body" id="modalBody"><div class="modal-empty">Loading...</div></div>
+  </div>
+</div>
+<div id="localWarn" style="display:none;background:rgba(224,144,48,0.13);border-bottom:1px solid rgba(224,144,48,0.35);padding:8px 24px;font-size:12px;color:#e09030;">
+  <b>Opened from local file.</b> Google Sheet sync will not work. Upload this file to Google Drive and open it from there in Chrome.
+</div>
+
+<div class="header">
+  <div class="header-top">
+    <div class="avatar">DN</div>
+    <div class="header-info">
+      <div class="header-name">Danniel &mdash; Daman Textiles</div>
+      <div class="header-role">Inventory Manager</div>
+    </div>
+  </div>
+  <div style="height:10px"></div>
+  <div class="header-chips">
+    <div class="chip" id="dateChip">--</div>
+    <div class="sync-pill synced" id="syncPill"><div class="sync-dot" id="syncDot"></div><span id="syncText">synced</span></div>
+  </div>
+</div>
+
+<div class="progress-strip">
+  <div class="progress-info">
+    <div class="progress-label">Daily Progress</div>
+    <div class="progress-count"><span id="doneCount">0</span> / <span id="totalCount">0</span> tasks</div>
+  </div>
+  <div class="progress-bar-wrap"><div class="progress-bar-fill" id="progressBar" style="width:0%"></div></div>
+  <div class="strip-footer">
+    <div style="font-family:'DM Mono',monospace;font-size:11px;color:var(--text3)" id="pctLabel">0% complete</div>
+    <button class="new-day-btn" onclick="newDay()">New Day</button>
+  </div>
+</div>
+
+<div class="tabs" id="tabBar">
+  <div class="tab active" onclick="switchTab('overview')">Overview</div>
+  <div class="tab" onclick="switchTab('daily')">Daily Tasks</div>
+  <div class="tab" onclick="switchTab('inward')">Goods Inward</div>
+  <div class="tab" onclick="switchTab('sales')">Sales Input</div>
+  <div class="tab" onclick="switchTab('dispatch')">Dispatch</div>
+  <div class="tab" onclick="switchTab('stock')">Stock Management</div>
+  <div class="tab" onclick="switchTab('assigned')">MD Assigned</div>
+  <div class="tab" onclick="switchTab('history')">History</div>
+  <div class="tab" onclick="switchTab('notes')">Notes</div>
+  <div class="tab" onclick="switchTab('guide')">Role Guide</div>
+</div>
+
+<div class="content">
+
+  <!-- OVERVIEW -->
+  <div class="tab-panel active" id="panel-overview">
+    <div class="overview-grid">
+      <div class="stat-card">
+        <div class="stat-label">Completed</div>
+        <div class="stat-value" id="ov-done">0</div>
+        <div class="stat-sub">tasks done today</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Completion</div>
+        <div class="stat-value" id="ov-pct">0%</div>
+        <div class="stat-sub">of daily tasks</div>
+      </div>
+    </div>
+    <div class="chart-card">
+      <div class="chart-title">Weekly Completion Mon - Sat</div>
+      <div class="chart-bars" id="weekChart"></div>
+    </div>
+
+  <!-- Push Outbound Shipments to MD -->
+  <div style="background:var(--bg2);border:1px solid var(--border);border-radius:12px;padding:18px;margin-bottom:16px;">
+    <div style="font-size:13px;font-weight:600;color:var(--accent-light);margin-bottom:4px;">&#9650; Push Outbound Shipments to MD</div>
+    <div style="font-size:12px;color:var(--text2);margin-bottom:12px;">Enter number of outbound dispatches currently in transit to buyers. Updates live on Daman's Analytics.</div>
+    <div style="display:flex;gap:8px;align-items:center;">
+      <input id="outboundInput" type="number" placeholder="e.g. 8" style="flex:1;background:var(--bg3);border:1px solid var(--border);border-radius:8px;padding:8px 12px;color:var(--text);font-family:'Inter',sans-serif;font-size:13px;outline:none;" onkeydown="if(event.key==='Enter')pushOutbound()">
+      <button onclick="pushOutbound()" style="padding:8px 16px;background:var(--accent);border:none;border-radius:8px;color:#fff;font-family:'Inter',sans-serif;font-size:13px;font-weight:500;cursor:pointer;">Push</button>
+    </div>
+    <div id="outboundLast" style="font-size:11px;color:var(--text3);margin-top:8px;">Not pushed yet today</div>
+  </div>
+    <div class="section-card">
+      <div class="section-header" onclick="switchTab('daily')">
+        <div class="section-title">Daily Tasks</div>
+        <div class="section-count" id="ov-daily-count">0/0</div>
+      </div>
+    </div>
+    <div class="section-card">
+      <div class="section-header" onclick="switchTab('inward')">
+        <div class="section-title">Goods Inward</div>
+        <div class="section-count" id="ov-inward-count">0/0</div>
+      </div>
+    </div>
+    <div class="section-card">
+      <div class="section-header" onclick="switchTab('dispatch')">
+        <div class="section-title">Dispatch</div>
+        <div class="section-count" id="ov-dispatch-count">0/0</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- DAILY TASKS -->
+  <div class="tab-panel" id="panel-daily">
+    <div class="section-card">
+      <div class="section-header">
+        <div class="section-title">Daily Tasks</div>
+        <div class="section-count" id="daily-count">0/0</div>
+      </div>
+      <div class="section-body" id="daily-tasks"></div>
+      <div style="padding:10px 18px;border-top:1px solid var(--border);">
+        <div style="font-size:11px;color:var(--text3);margin-bottom:6px;text-transform:uppercase;letter-spacing:0.5px;">Add your own task for today</div>
+        <div style="display:flex;gap:8px;">
+          <input id="own-task-input" type="text" placeholder="Type a task and press Add..." style="flex:1;background:var(--bg3);border:1px solid var(--border);border-radius:8px;padding:8px 12px;color:var(--text);font-family:'Inter',sans-serif;font-size:13px;outline:none;" onkeydown="if(event.key==='Enter')addOwnTask()">
+          <button onclick="addOwnTask()" style="padding:8px 16px;background:var(--accent);border:none;border-radius:8px;color:#fff;font-family:'Inter',sans-serif;font-size:13px;font-weight:500;cursor:pointer;white-space:nowrap;">Add</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- GOODS INWARD -->
+  <div class="tab-panel" id="panel-inward">
+    <div class="section-card">
+      <div class="section-header">
+        <div class="section-title">Goods Inward Checklist</div>
+        <div class="section-count" id="inward-count">0/0</div>
+      </div>
+      <div class="section-body" id="inward-tasks"></div>
+    </div>
+    <div class="section-card">
+      <div class="section-header"><div class="section-title">Inward Log</div></div>
+      <div class="log-entries" id="inward-log-entries"></div>
+      <div class="log-input-wrap">
+        <textarea class="log-input" id="inward-log-input" rows="2" placeholder="Log goods received - supplier, PO number, quantity, any discrepancies..."></textarea>
+        <button class="log-btn" onclick="addLog('inward')">Add Entry</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- SALES INPUT -->
+  <div class="tab-panel" id="panel-sales">
+    <div class="section-card">
+      <div class="section-header">
+        <div class="section-title">Sales Input Checklist</div>
+        <div class="section-count" id="sales-count">0/0</div>
+      </div>
+      <div class="section-body" id="sales-tasks"></div>
+    </div>
+    <div class="section-card">
+      <div class="section-header"><div class="section-title">Sales Log</div></div>
+      <div class="log-entries" id="sales-log-entries"></div>
+      <div class="log-input-wrap">
+        <textarea class="log-input" id="sales-log-input" rows="2" placeholder="Log sales entry - order no, item, qty, customer, coordinated with Neha..."></textarea>
+        <button class="log-btn" onclick="addLog('sales')">Add Entry</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- DISPATCH -->
+  <div class="tab-panel" id="panel-dispatch">
+    <div class="section-card">
+      <div class="section-header">
+        <div class="section-title">Dispatch Checklist</div>
+        <div class="section-count" id="dispatch-count">0/0</div>
+      </div>
+      <div class="section-body" id="dispatch-tasks"></div>
+    </div>
+    <div class="section-card">
+      <div class="section-header"><div class="section-title">Dispatch Log</div></div>
+      <div class="log-entries" id="dispatch-log-entries"></div>
+      <div class="log-input-wrap">
+        <textarea class="log-input" id="dispatch-log-input" rows="2" placeholder="Log dispatch - order no, items, courier, tracking no, Tania notified Y/N..."></textarea>
+        <button class="log-btn" onclick="addLog('dispatch')">Add Entry</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- STOCK MANAGEMENT -->
+  <div class="tab-panel" id="panel-stock">
+    <div class="section-card">
+      <div class="section-header">
+        <div class="section-title">Stock Management Checklist</div>
+        <div class="section-count" id="stock-count">0/0</div>
+      </div>
+      <div class="section-note">Monday stock count task only appears on Mondays.</div>
+      <div style="height:6px"></div>
+      <div class="section-body" id="stock-tasks"></div>
+    </div>
+  </div>
+
+  <!-- MD ASSIGNED -->
+  <div class="tab-panel" id="panel-assigned">
+    <div class="section-card">
+      <div class="section-header">
+        <div class="section-title">Tasks Assigned by MD</div>
+        <div class="section-count" id="assigned-count">--</div>
+      </div>
+      <div id="assigned-body"><div class="assigned-empty">Polling for assigned tasks...</div></div>
+    </div>
+    <div style="font-family:'DM Mono',monospace;font-size:11px;color:var(--text3);text-align:center;margin-top:8px" id="assigned-last-poll">Last polled: --</div>
+  </div>
+
+  <div class="tab-panel" id="panel-history">
+    <div class="section-card">
+      <div class="section-header"><div class="section-title">Week History</div></div>
+      <div style="padding:6px 18px 2px;font-size:11px;color:var(--text3);font-style:italic;">Tap any day to see tasks. Read only.</div>
+      <div id="historyPanelContent" style="padding:10px 18px 16px;"></div>
+    </div>
+  </div>
+
+  <!-- NOTES -->
+  <div class="tab-panel" id="panel-notes">
+    <div class="section-card">
+      <div class="section-header"><div class="section-title">Todays Notes</div></div>
+      <div class="log-input-wrap">
+        <div class="note-label">Notes for today</div>
+        <textarea class="note-textarea" id="today-notes" placeholder="Type notes for today..." oninput="saveNotes()"></textarea>
+      </div>
+    </div>
+    <div class="section-card">
+      <div class="section-header"><div class="section-title">Standing Reminders</div></div>
+      <div style="padding:10px 18px">
+        <ul class="reminders-list">
+          <li><div class="rem-dot"></div>All goods inward must be verified against PO before being accepted into stock</li>
+          <li><div class="rem-dot"></div>Any discrepancy on inward goods must be flagged to GM on the same day</li>
+          <li><div class="rem-dot"></div>Every dispatch requires a full document check before it leaves the premises</li>
+          <li><div class="rem-dot"></div>Notify Tania immediately after every dispatch - no exceptions</li>
+          <li><div class="rem-dot"></div>All sales must be recorded and coordinated with Neha same day</li>
+          <li><div class="rem-dot"></div>Monday stock count discrepancy report to GM by noon</li>
+          <li><div class="rem-dot"></div>Stock levels must always reflect actual physical count - no approximations</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <!-- ROLE GUIDE -->
+  <div class="tab-panel" id="panel-guide">
+    <div class="section-card">
+      <div style="padding:18px">
+        <div class="role-section">
+          <div class="role-section-title">Mandate</div>
+          <div class="role-item"><div class="role-dot"></div>You own inventory accuracy at Daman Textiles. Every item in and out is your responsibility.</div>
+          <div class="role-item"><div class="role-dot"></div>Verify all incoming goods against PO before accepting. Discrepancies go to GM same day.</div>
+          <div class="role-item"><div class="role-dot"></div>Record all sales and coordinate with Neha. Process all dispatches with full document check.</div>
+          <div class="role-item"><div class="role-dot"></div>Notify Tania after every single dispatch - no exceptions.</div>
+          <div class="role-item"><div class="role-dot"></div>Monday physical stock count with discrepancy report to GM by noon.</div>
+        </div>
+        <div class="role-section">
+          <div class="role-section-title">Daily Responsibilities</div>
+          <div class="role-item"><div class="role-dot"></div>Check all inward deliveries against POs. Log every item with quantity and condition.</div>
+          <div class="role-item"><div class="role-dot"></div>Record all sales inputs and update stock levels in the system.</div>
+          <div class="role-item"><div class="role-dot"></div>Process all dispatches with full document verification before release.</div>
+          <div class="role-item"><div class="role-dot"></div>Notify Tania with dispatch details immediately after each dispatch is processed.</div>
+          <div class="role-item"><div class="role-dot"></div>End of day stock reconciliation - system vs physical.</div>
+        </div>
+        <div class="role-section">
+          <div class="role-section-title">Weekly Duties</div>
+          <div class="role-item"><div class="role-dot"></div>Monday: Full physical stock count across all categories.</div>
+          <div class="role-item"><div class="role-dot"></div>Monday: Discrepancy report submitted to GM by 12 noon.</div>
+          <div class="role-item"><div class="role-dot"></div>Saturday: Weekly inventory summary - inward, outward, closing stock.</div>
+        </div>
+        <div class="role-section">
+          <div class="role-section-title">Standards</div>
+          <div class="role-item"><div class="role-dot"></div>No goods accepted without PO verification.</div>
+          <div class="role-item"><div class="role-dot"></div>No dispatch without full document check.</div>
+          <div class="role-item"><div class="role-dot"></div>No sales recorded without coordination with Neha.</div>
+          <div class="role-item"><div class="role-dot"></div>Stock figures in system must match physical count at all times.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<script>
+var STORE_KEY = 'dt_danniel';
+var ENAME = 'Danniel';
+var SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbz7PI11FMksMIBS-BR-7PGZBi2iNkOGH9yc4170VY0a-xunkfWpE5DCOAzpC0J4AbRM2Q/exec';
+
+var DEFAULT_TASKS = {
+  daily: [
+    'Review overnight orders and pending inward deliveries',
+    'Check and update stock levels from previous day close',
+    'Coordinate with Neha on any new sales orders for the day',
+    'End of day stock reconciliation - system vs physical',
+    'Update daily inventory summary before leaving'
+  ],
+  inward: [
+    'Check all inward deliveries against purchase orders',
+    'Log all received goods with quantity and condition',
+    'Flag any discrepancies to GM immediately',
+    'Update stock system with all inward items',
+    'File all inward documents and delivery notes'
+  ],
+  sales: [
+    'Receive all sales orders from Neha and confirm stock availability',
+    'Record all sales in inventory system',
+    'Update outward stock levels for all confirmed sales',
+    'Coordinate with Neha on any stock shortfalls or substitutions',
+    'Confirm daily sales input is complete and reconciled'
+  ],
+  dispatch: [
+    'Verify all dispatch documents against order details',
+    'Physical check of items being dispatched matches order',
+    'Confirm courier details and tracking number logged',
+    'Process dispatch and update system stock accordingly',
+    'Notify Tania immediately after each dispatch is processed'
+  ],
+  stock: [
+    'Daily spot check on high-movement stock items',
+    'Flag any items running below minimum stock threshold',
+    'Update stock system with any adjustments',
+    'Confirm system stock matches physical for checked items'
+  ]
+};
+
+var MONDAY_STOCK_TASK = { id: 'stock_monday', text: 'Monday full physical stock count - submit discrepancy report to GM by noon', done: false, monday: true };
+
+var state = { tasks: {}, logs: {}, notes: '', weekData: [0,0,0,0,0,0] };
+
+function isMonday() { return new Date().getDay() === 1; }
+
+function loadState() {
+  var raw = localStorage.getItem(STORE_KEY);
+  if (raw) {
+    var saved = JSON.parse(raw);
+    if (saved && saved.tasks && Object.keys(saved.tasks).length > 0) {
+      state = saved;
+      if (!state.logs) state.logs = {};
+      if (!state.weekData) state.weekData = [0,0,0,0,0,0];
+      return;
+    }
+  }
+  initFreshDay();
+}
+
+function initFreshDay() {
+  state.tasks = {};
+  state.logs = { inward: [], sales: [], dispatch: [] };
+  state.notes = '';
+  var sections = ['daily','inward','sales','dispatch','stock'];
+  sections.forEach(function(sec) {
+    state.tasks[sec] = DEFAULT_TASKS[sec].map(function(t, i) {
+      return { id: sec+'_'+i, text: t, done: false };
+    });
+  });
+  if (isMonday()) {
+    state.tasks.stock.unshift({ id: 'stock_monday', text: 'Monday full physical stock count - submit discrepancy report to GM by noon', done: false, monday: true });
+  }
+}
+
+function saveState() { localStorage.setItem(STORE_KEY, JSON.stringify(state)); syncProgress(); }
+
+function newDay() {
+  var pct = getPercent();
+  var dow = new Date().getDay();
+  var idx = dow===0?5:(dow===6?5:dow-1);
+  if (state.weekData) state.weekData[idx] = pct;
+  initFreshDay();
+  saveState();
+  renderAll();
+  if (typeof syncProgress==='function') syncProgress();
+  if (typeof showToast==='function') showToast('New day started. All tasks reset.');
+}
+
+function addOwnTask() {
+  var inp = document.getElementById('own-task-input');
+  var val = inp.value.trim();
+  if (!val) return;
+  state.tasks.daily.push({ id: 'own_' + Date.now(), text: val, done: false, custom: true });
+  inp.value = '';
+  saveState();
+  renderDailyWithCustom();
+  updateProgress();
+}
+
+
+
+function renderDailyWithCustom() {
+  var container = document.getElementById('daily-tasks');
+  if (!container) return;
+  container.innerHTML = '';
+  var tasks = state.tasks.daily || [];
+  tasks.forEach(function(t) {
+    var div = document.createElement('div');
+    div.className = 'task-item' + (t.done ? ' done' : '');
+    var delBtn = '';
+    div.onclick = function() { toggleTask('daily', t.id); };
+    div.innerHTML = '<div class="task-check"><svg width="10" height="8" viewBox="0 0 10 8" fill="none"><path d="M1 4L3.5 6.5L9 1" stroke="white" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></div><div class="task-text">' + t.text + '</div>' + delBtn;
+    container.appendChild(div);
+  });
+}
+
+function getPercent() {
+  var all = [];
+  Object.keys(state.tasks).forEach(function(s){ state.tasks[s].forEach(function(t){ all.push(t); }); });
+  if (!all.length) return 0;
+  return Math.round(all.filter(function(t){ return t.done; }).length / all.length * 100);
+}
+
+function updateProgress() {
+  var all = [];
+  Object.keys(state.tasks).forEach(function(s){ state.tasks[s].forEach(function(t){ all.push(t); }); });
+  var total = all.length;
+  var done = all.filter(function(t){ return t.done; }).length;
+  var pct = total ? Math.round(done/total*100) : 0;
+  document.getElementById('doneCount').textContent = done;
+  document.getElementById('totalCount').textContent = total;
+  document.getElementById('progressBar').style.width = pct + '%';
+  document.getElementById('pctLabel').textContent = pct + '% complete';
+  document.getElementById('ov-done').textContent = done;
+  document.getElementById('ov-pct').textContent = pct + '%';
+  updateSectionCounts();
+}
+
+function updateSectionCounts() {
+  var secs = ['daily','inward','sales','dispatch','stock'];
+  var ids = ['daily-count','inward-count','sales-count','dispatch-count','stock-count'];
+  var ovIds = ['ov-daily-count','ov-inward-count',null,'ov-dispatch-count',null];
+  secs.forEach(function(s, i) {
+    var arr = state.tasks[s] || [];
+    var done = arr.filter(function(t){ return t.done; }).length;
+    var lbl = done + '/' + arr.length;
+    if (document.getElementById(ids[i])) document.getElementById(ids[i]).textContent = lbl;
+    if (ovIds[i] && document.getElementById(ovIds[i])) document.getElementById(ovIds[i]).textContent = lbl;
+  });
+}
+
+function renderTasks(section, containerId) {
+  var container = document.getElementById(containerId);
+  if (!container) return;
+  container.innerHTML = '';
+  var tasks = state.tasks[section] || [];
+  tasks.forEach(function(t) {
+    var div = document.createElement('div');
+    div.className = 'task-item' + (t.done ? ' done' : '');
+    div.onclick = function() { toggleTask(section, t.id); };
+    var extra = t.monday ? '<span class="monday-badge">Monday</span>' : '';
+    div.innerHTML = '<div class="task-check"><svg width="10" height="8" viewBox="0 0 10 8" fill="none"><path d="M1 4L3.5 6.5L9 1" stroke="white" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></div><div class="task-text">' + t.text + extra + '</div>';
+    container.appendChild(div);
+  });
+}
+
+function toggleTask(section, id) {
+  var tasks = state.tasks[section];
+  var t = tasks.find(function(x){ return x.id === id; });
+  if (t) { t.done = !t.done; if(t.done){ t.doneAt = new Date().toISOString(); } else { t.doneAt = null; } saveState(); renderTasks(section, section+'-tasks'); updateProgress(); }
+}
+
+function renderAll() {
+  renderDailyWithCustom();
+  renderTasks('inward','inward-tasks');
+  renderTasks('sales','sales-tasks');
+  renderTasks('dispatch','dispatch-tasks');
+  renderTasks('stock','stock-tasks');
+  renderLogs();
+  renderWeekChart();
+  updateProgress();
+  var tn = document.getElementById('today-notes');
+  if (tn) tn.value = state.notes || '';
+}
+
+function renderLogs() {
+  var types = ['inward','sales','dispatch'];
+  types.forEach(function(t) {
+    var el = document.getElementById(t+'-log-entries');
+    if (!el) return;
+    el.innerHTML = '';
+    var entries = (state.logs && state.logs[t]) ? state.logs[t] : [];
+    entries.slice().reverse().forEach(function(e) {
+      var d = document.createElement('div');
+      d.className = 'log-entry';
+      d.innerHTML = '<span>' + e.text + '</span><span class="log-time">' + e.time + '</span>';
+      el.appendChild(d);
+    });
+  });
+}
+
+function addLog(type) {
+  var inp = document.getElementById(type+'-log-input');
+  var val = inp.value.trim();
+  if (!val) return;
+  if (!state.logs[type]) state.logs[type] = [];
+  var now = new Date();
+  var h = now.getHours(); var m = now.getMinutes();
+  var time = (h < 10 ? '0'+h : h) + ':' + (m < 10 ? '0'+m : m);
+  state.logs[type].push({ text: val, time: time });
+  inp.value = '';
+  saveState();
+  renderLogs();
+}
+
+function saveNotes() { state.notes = document.getElementById('today-notes').value; saveState(); }
+
+function renderWeekChart() {
+  var container = document.getElementById('weekChart');
+  if (!container) return;
+  container.innerHTML = '';
+  var days = ['Mon','Tue','Wed','Thu','Fri','Sat'];
+  var todayDow = new Date().getDay();
+  var todayIdx = todayDow === 0 ? 5 : (todayDow === 6 ? 5 : todayDow - 1);
+  var data = state.weekData.slice();
+  data[todayIdx] = getPercent();
+  days.forEach(function(d, i) {
+    var wrap = document.createElement('div'); wrap.className = 'chart-bar-wrap';
+    var wkDates=getWeekDates();var wkDate=wkDates[i]?wkDates[i].dateStr:'';var todayStr=new Date().toISOString().slice(0,10);var isFuture=wkDate>todayStr;
+    var bar = document.createElement('div'); bar.className = 'chart-bar' + (i === todayIdx ? ' today' : ''); wrap.style.cursor=isFuture?'default':'pointer'; if(!isFuture){(function(ds,dl){wrap.onclick=function(){openDayHistory(ds,dl);};})(wkDate,days[i]);}
+    bar.style.height = Math.max(3, data[i] * 0.8) + 'px';
+    var dayLbl = document.createElement('div'); dayLbl.className = 'chart-day'; dayLbl.textContent = d;
+    var pctLbl = document.createElement('div'); pctLbl.className = 'chart-pct'; pctLbl.textContent = data[i] + '%';
+    wrap.appendChild(bar); wrap.appendChild(dayLbl); wrap.appendChild(pctLbl);
+    container.appendChild(wrap);
+  });
+}
+
+function switchTab(name) {
+  document.querySelectorAll('.tab-panel').forEach(function(p){ p.classList.remove('active'); });
+  document.querySelectorAll('.tab').forEach(function(t){ t.classList.remove('active'); });
+  var panel = document.getElementById('panel-'+name);
+  if (panel) panel.classList.add('active');
+  var allNames = ['overview','daily','inward','sales','dispatch','stock','assigned','history','notes','guide'];
+  var idx = allNames.indexOf(name);
+  var tabs = document.querySelectorAll('.tab');
+  if (idx >= 0 && tabs[idx]) tabs[idx].classList.add('active');
+  if (name === 'overview') { renderWeekChart(); updateSectionCounts(); }
+}
+
+function setDateChip() {
+  var d = new Date();
+  var days = ['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
+  var months = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+  document.getElementById('dateChip').textContent = days[d.getDay()] + ', ' + d.getDate() + ' ' + months[d.getMonth()] + ' ' + d.getFullYear();
+}
+
+function setSyncStatus(status) {
+  var pill = document.getElementById('syncPill');
+  var dot = document.getElementById('syncDot');
+  var txt = document.getElementById('syncText');
+  pill.className = 'sync-pill ' + status;
+  dot.className = 'sync-dot' + (status === 'live' ? ' pulse' : '');
+  txt.textContent = status;
+}
+
+function getTaskDetails() {
+  var details = [];
+  if (typeof state !== 'undefined' && state.tasks) {
+    Object.keys(state.tasks).forEach(function(sec) {
+      state.tasks[sec].forEach(function(t) {
+        details.push({ text: t.text, done: t.done ? (t.doneAt || new Date().toISOString()) : false, section: sec });
+      });
+    });
+  }
+  return details;
+}
+
+
+var _syncTimer = null;
+var _originalSync = null;
+
+function syncProgress() {
+  if (_syncTimer) clearTimeout(_syncTimer);
+  _syncTimer = setTimeout(function() {
+    _doSyncProgress();
+  }, 3000);
+}
+
+function _doSyncProgress() {
+  var pct = getPercent();
+  var all = [];
+  Object.keys(state.tasks).forEach(function(s){ state.tasks[s].forEach(function(t){ all.push(t); }); });
+  var done = all.filter(function(t){ return t.done; }).length;
+  var payload = { action: "saveProgress", store: STORE_KEY, name: ENAME, percent: pct, metrics: done + '/' + all.length + ' tasks', tasks: getTaskDetails() };
+  setSyncStatus('live');
+  fetch(SCRIPT_URL, { method: 'POST', redirect: 'follow', body: JSON.stringify(payload) })
+    .then(function(){ setSyncStatus('synced'); })
+    .catch(function(){ setSyncStatus('failed'); });
+}
+
+function pollAssigned() {
+  fetch(SCRIPT_URL + '?action=getAssignments&employee=' + STORE_KEY)
+    .then(function(r){ return r.json(); })
+    .then(function(data) {
+      checkGlobalReset(data);
+      var body = document.getElementById('assigned-body');
+      var count = document.getElementById('assigned-count');
+      document.getElementById('assigned-last-poll').textContent = 'Last polled: ' + new Date().toLocaleTimeString();
+      if (!data || !data.tasks || !data.tasks.length) {
+        body.innerHTML = '<div class="assigned-empty">No tasks assigned by MD</div>';
+        count.textContent = '0';
+        return;
+      }
+      count.textContent = data.tasks.length;
+      body.innerHTML = '';
+      data.tasks.forEach(function(t) {
+        var d = document.createElement('div');
+        d.className = 'assigned-item';
+        d.innerHTML = '<div class="assigned-task">' + t.text + '</div><div class="assigned-meta">' + (t.date||'') + (t.status ? ' &middot; ' + t.status : '') + '</div>';
+        body.appendChild(d);
+      });
+    })
+    .catch(function() {
+      document.getElementById('assigned-last-poll').textContent = 'Last polled: failed at ' + new Date().toLocaleTimeString();
+    });
+}
+
+
+function checkGlobalReset(data) {
+  if (!data || !data.globalReset) return;
+  var resetDate = data.globalReset;
+  var todayStr = new Date().toISOString().slice(0,10);
+  if (resetDate === todayStr && state.lastResetDate !== todayStr) {
+    state.lastResetDate = todayStr;
+    doReset();
+  }
+}
+
+function doReset() {
+  // Save today's percentage into weekly chart before wiping
+  var pct = typeof getPercent === 'function' ? getPercent() :
+    (typeof countAll === 'function' ? (function(){var c=countAll();return c.total===0?0:Math.round(c.done/c.total*100);})() : 0);
+  var dow = new Date().getDay();
+  var idx = dow===0?5:(dow===6?5:dow-1);
+  if (state.weekly) state.weekly[idx] = pct;
+  if (state.weekData) state.weekData[idx] = pct;
+
+  // Fully reinitialise tasks from DEFAULT_TASKS (not just untick)
+  if (typeof DEFAULT_TASKS !== 'undefined') {
+    Object.keys(DEFAULT_TASKS).forEach(function(k) {
+      var taskList = DEFAULT_TASKS[k];
+      // Handle both array of strings and {tasks:[]} format
+      var arr = Array.isArray(taskList) ? taskList : (taskList.tasks || []);
+      state.tasks[k] = arr.map(function(t, i) {
+        var text = typeof t === 'string' ? t : t.text || t;
+        return { id: k+'_'+i, text: text, done: false };
+      });
+    });
+  } else {
+    // Fallback: just untick everything
+    Object.keys(state.tasks).forEach(function(k){
+      state.tasks[k].forEach(function(t){ t.done = false; });
+    });
+  }
+
+  // Remove custom tasks added by employee
+  Object.keys(state.tasks).forEach(function(k){
+    state.tasks[k] = state.tasks[k].filter(function(t){ return !t.custom; });
+  });
+
+  if (state.mdTasks) state.mdTasks.forEach(function(t){ t.done = false; });
+  if (state.notes) { state.notes.today = ''; }
+  if (state.lastPush !== undefined) state.lastPush = '';
+  if (state.lastPushTime !== undefined) state.lastPushTime = '';
+
+  var nt = document.getElementById('notesToday'); if(nt) nt.value = '';
+  var nt2 = document.getElementById('today-notes'); if(nt2) nt2.value = '';
+  var pi = document.getElementById('pushInput'); if(pi) pi.value = '';
+  var pl = document.getElementById('pushLast'); if(pl) pl.textContent = 'Not pushed yet today';
+
+  // Save and re-render everything
+  if (typeof saveData === 'function') saveData();
+  if (typeof saveState === 'function') saveState();
+  if (typeof renderAll === 'function') renderAll();
+  if (typeof renderDailyWithCustom === 'function') renderDailyWithCustom();
+  if (typeof DEFAULT_TASKS !== 'undefined') {
+    Object.keys(DEFAULT_TASKS).forEach(function(key){ if(typeof renderSection==='function') renderSection(key); });
+  }
+  if (typeof renderOvGrid === 'function') renderOvGrid();
+  if (typeof renderChart === 'function') renderChart();
+  if (typeof renderMDTasks === 'function') renderMDTasks();
+  if (typeof updateProgress === 'function') updateProgress();
+  if (typeof showToast === 'function') showToast('New day started by MD. All tasks reset.');
+}
+
+
+function pushOutbound() {
+  var val = document.getElementById('outboundInput').value.trim();
+  if (val === '') { return; }
+  val = parseInt(val) || 0;
+  var now = new Date();
+  var timeStr = now.toLocaleTimeString('en-IN', {hour:'2-digit',minute:'2-digit'});
+  document.getElementById('outboundLast').textContent = 'Last pushed at ' + timeStr + ' — ' + val + ' outbound shipments';
+  fetch(SCRIPT_URL, { method: 'POST', body: JSON.stringify({ action: 'saveMetric', store: STORE_KEY, metric: 'outboundShipments', value: val, label: val + ' outbound dispatches' }) }).catch(function(){});
+  if (typeof showToast === 'function') showToast('Outbound shipments pushed to MD.');
+}
+
+function init() {
+  if (location.protocol === 'file:') document.getElementById('localWarn').style.display = 'block';
+  setDateChip();
+  loadState();
+  renderAll();
+  pollAssigned();
+  setInterval(pollAssigned, 3 * 60 * 1000);
+}
+
+init();
+
+function getWeekDates() {
+  var today = new Date();
+  var dow = today.getDay();
+  var monday = new Date(today);
+  monday.setDate(today.getDate() - (dow === 0 ? 6 : dow - 1));
+  var dates = [];
+  var days = ['Mon','Tue','Wed','Thu','Fri','Sat'];
+  for (var i = 0; i < 6; i++) {
+    var d = new Date(monday);
+    d.setDate(monday.getDate() + i);
+    dates.push({ label: days[i], dateStr: d.toISOString().slice(0,10), date: d });
+  }
+  return dates;
+}
+
+function openDayHistory(dateStr, label) {
+  document.getElementById('modalTitle').textContent = label + ' — ' + dateStr;
+  document.getElementById('modalBody').innerHTML = '<div class="modal-empty">Loading...</div>';
+  document.getElementById('historyModal').classList.add('open');
+  var store = typeof STORE_KEY !== 'undefined' ? STORE_KEY : (typeof STORE !== 'undefined' ? STORE : '');
+  var url = typeof SCRIPT_URL !== 'undefined' ? SCRIPT_URL : '';
+  fetch(url + '?action=getHistory&store=' + store + '&date=' + dateStr)
+    .then(function(r){ return r.json(); })
+    .then(function(tasks) {
+      if (!tasks || !tasks.length) {
+        document.getElementById('modalBody').innerHTML = '<div class="modal-empty">No data recorded for this day yet.</div>';
+        return;
+      }
+      var bySection = {};
+      tasks.forEach(function(t) {
+        var sec = t.section || 'Tasks';
+        if (!bySection[sec]) bySection[sec] = [];
+        bySection[sec].push(t);
+      });
+      var html = '';
+      var done = tasks.filter(function(t){ return t.done===true||t.done==='TRUE'||t.done==='true'; }).length;
+      html += '<div style="font-size:12px;color:var(--text2,#999);margin-bottom:12px;">' + done + ' of ' + tasks.length + ' tasks completed</div>';
+      Object.keys(bySection).forEach(function(sec) {
+        html += '<div class="modal-section-label">' + sec + '</div>';
+        bySection[sec].forEach(function(t) {
+          var isDone = t.done===true||t.done==='TRUE'||t.done==='true';
+          html += '<div class="modal-task' + (isDone?' done':'') + '">';
+          html += '<span class="modal-task-icon" style="color:' + (isDone?'#3dbf7e':'rgba(255,255,255,0.25)') + ';font-size:13px;">' + (isDone?'&#10003;':'&#9675;') + '</span>';
+          html += '<span class="modal-task-text">' + t.text + '</span></div>';
+        });
+      });
+      document.getElementById('modalBody').innerHTML = html;
+    })
+    .catch(function() {
+      document.getElementById('modalBody').innerHTML = '<div class="modal-empty">Could not load. Check connection.</div>';
+    });
+}
+
+function closeHistoryModal(e) {
+  if (e.target === document.getElementById('historyModal')) {
+    document.getElementById('historyModal').classList.remove('open');
+  }
+}
+
+function renderHistoryTab() {
+  var container = document.getElementById('historyTabContent') || document.getElementById('historyPanelContent');
+  if (!container) return;
+  var dates = getWeekDates();
+  var today = new Date().toISOString().slice(0,10);
+  var html = '';
+  dates.forEach(function(d) {
+    var isToday = d.dateStr === today;
+    var isFuture = new Date(d.dateStr) > new Date(today);
+    html += '<div style="display:flex;align-items:center;justify-content:space-between;padding:13px 0;border-bottom:1px solid rgba(255,255,255,0.06);' + (isFuture?'':'cursor:pointer;') + '" ' + (isFuture?'':('onclick="openDayHistory(\'' + d.dateStr + '\',\'' + d.label + '\')"')) + '>';
+    html += '<div><div style="font-size:13px;font-weight:500;color:' + (isToday?'var(--accent-light,#aaa)':'var(--text,#fff)') + ';">' + d.label + (isToday?' <span style="font-size:10px;opacity:0.5;">(today)</span>':'') + '</div>';
+    html += '<div style="font-size:11px;color:var(--text3,#555);margin-top:2px;font-family:monospace;">' + d.dateStr + '</div></div>';
+    if (isFuture) html += '<span style="font-size:11px;color:var(--text3,#555);">upcoming</span>';
+    else if (isToday) html += '<span style="font-size:11px;color:var(--accent,#888);">live &#9679;</span>';
+    else html += '<span style="font-size:11px;color:var(--text2,#999);">view &#8250;</span>';
+    html += '</div>';
+  });
+  container.innerHTML = html || '<div class="modal-empty">No days to show.</div>';
+}
+
+</script>
+</body>
+</html>
