@@ -1,0 +1,1308 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Daman — Daman Textiles</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600;700&family=Inter:wght@300;400;500;600&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg:         #0E0E10;
+  --s1:         #131315;
+  --s2:         #18181C;
+  --s3:         #1E1E24;
+  --s4:         #26262E;
+  --border:     #2A2A34;
+  --border2:    #38383F;
+  --gold:       #C9A84C;
+  --gold2:      #E2C470;
+  --gold3:      #7A6030;
+  --gold-bg:    rgba(201,168,76,0.06);
+  --text:       #F0EDE6;
+  --text-dim:   #7A7A8E;
+  --text-muted: #3C3C4E;
+  --green:      #3DBF7A;
+  --red:        #D95050;
+  --blue:       #4A88E0;
+  --orange:     #D8834A;
+}
+* { margin:0; padding:0; box-sizing:border-box; }
+body { background:var(--bg); color:var(--text); font-family:'Inter',sans-serif; min-height:100vh; overflow-x:hidden; }
+
+/* HEADER */
+.header { background:var(--s1); border-bottom:1px solid var(--border); padding:0 24px; position:sticky; top:0; z-index:200; }
+.header-inner { max-width:1280px; margin:0 auto; display:flex; align-items:center; justify-content:space-between; height:64px; }
+.header-left { display:flex; align-items:center; gap:14px; }
+.avatar { width:38px; height:38px; background:var(--gold-bg); border:1.5px solid var(--gold3); border-radius:10px; display:flex; align-items:center; justify-content:center; font-family:'DM Mono',monospace; font-size:13px; font-weight:500; color:var(--gold); letter-spacing:0.05em; }
+.brand-name { font-family:'Cormorant Garamond',serif; font-size:20px; font-weight:700; color:var(--gold); letter-spacing:0.02em; }
+.brand-sub { font-size:9.5px; color:var(--text-muted); text-transform:uppercase; letter-spacing:0.18em; margin-top:2px; }
+.header-right { display:flex; align-items:center; gap:12px; }
+.refresh-btn { display:flex; align-items:center; gap:7px; background:var(--gold-bg); border:1px solid var(--gold3); border-radius:20px; padding:6px 14px; cursor:pointer; transition:all 0.2s; }
+.refresh-btn:hover { background:rgba(201,168,76,0.12); border-color:var(--gold); }
+.sync-dot { width:7px; height:7px; border-radius:50%; background:var(--text-muted); transition:background 0.3s; }
+.sync-dot.live { background:var(--green); animation:blink 2s infinite; }
+.sync-dot.synced { background:var(--green); }
+.sync-dot.failed { background:var(--red); }
+@keyframes blink { 0%,100%{opacity:1} 50%{opacity:0.35} }
+.refresh-label { font-size:11px; font-weight:500; color:var(--gold); letter-spacing:0.08em; text-transform:uppercase; }
+.date-txt { font-size:12px; color:var(--text-muted); font-family:'DM Mono',monospace; }
+
+/* PROGRESS STRIP */
+.progress-strip { background:var(--s1); border-bottom:1px solid var(--border); padding:8px 24px; }
+.progress-strip-inner { max-width:1280px; margin:0 auto; display:flex; align-items:center; gap:16px; }
+.ps-label { font-size:10px; color:var(--text-muted); text-transform:uppercase; letter-spacing:0.14em; white-space:nowrap; }
+.ps-track { flex:1; height:3px; background:var(--s4); border-radius:2px; overflow:hidden; }
+.ps-fill { height:100%; background:var(--gold); border-radius:2px; transition:width 0.5s ease; width:0%; }
+.ps-count { font-size:11px; color:var(--text-dim); font-family:'DM Mono',monospace; white-space:nowrap; }
+.ps-newday { background:transparent; border:1px solid var(--border2); border-radius:6px; padding:4px 12px; font-family:'Inter',sans-serif; font-size:11px; color:var(--text-muted); cursor:pointer; transition:all 0.2s; white-space:nowrap; display:flex; align-items:center; gap:5px; }
+.ps-newday:hover { border-color:var(--gold3); color:var(--gold); }
+
+/* TABS */
+.tabs-bar { background:var(--s1); border-bottom:1px solid var(--border); overflow-x:auto; scrollbar-width:none; }
+.tabs-bar::-webkit-scrollbar { display:none; }
+.tabs-inner { max-width:1280px; margin:0 auto; display:flex; padding:0 24px; }
+.tab-btn { background:none; border:none; border-bottom:2px solid transparent; color:var(--text-muted); font-family:'Inter',sans-serif; font-size:12px; font-weight:500; letter-spacing:0.08em; text-transform:uppercase; padding:14px 18px; cursor:pointer; white-space:nowrap; display:flex; align-items:center; gap:6px; transition:all 0.2s; }
+.tab-btn:hover { color:var(--text-dim); }
+.tab-btn.active { color:var(--gold); border-bottom-color:var(--gold); }
+.tab-icon { font-size:13px; }
+
+/* CONTENT */
+.tab-content { display:none; }
+.tab-content.active { display:block; }
+.page { max-width:1280px; margin:0 auto; padding:28px 24px; }
+
+/* PAGE HEADER */
+.page-hdr { margin-bottom:20px; }
+.page-title { font-size:22px; font-weight:600; color:var(--text); display:flex; align-items:center; gap:10px; margin-bottom:4px; }
+.page-desc { font-size:13px; color:var(--text-dim); }
+.divider-line { height:1px; background:var(--border); margin:18px 0; }
+
+/* METRIC CARDS */
+.metrics-grid { display:grid; grid-template-columns:repeat(4,1fr); gap:12px; margin-bottom:28px; }
+.metric-card { background:var(--s2); border:1px solid var(--border); border-radius:10px; padding:18px 20px; transition:border-color 0.2s; position:relative; overflow:hidden; }
+.metric-card::after { content:''; position:absolute; top:0; left:0; right:0; height:2px; }
+.mc-gold::after { background:var(--gold); }
+.mc-green::after { background:var(--green); }
+.mc-red::after { background:var(--red); }
+.mc-blue::after { background:var(--blue); }
+.metric-card:hover { border-color:var(--border2); }
+.metric-lbl { font-size:9px; color:var(--text-muted); text-transform:uppercase; letter-spacing:0.16em; margin-bottom:10px; }
+.metric-val { font-family:'Cormorant Garamond',serif; font-size:26px; font-weight:600; color:var(--text); min-height:34px; margin-bottom:4px; line-height:1.1; }
+.metric-from { font-size:10px; color:var(--text-muted); }
+
+/* TEAM GRID */
+.team-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(260px,1fr)); gap:10px; }
+.emp-card { background:var(--s2); border:1px solid var(--border); border-radius:10px; padding:16px 18px; cursor:pointer; transition:all 0.2s; }
+.emp-card:hover { border-color:var(--border2); }
+.emp-card.expanded { border-color:var(--gold3); }
+.done-task { text-decoration: line-through; opacity: 0.5; }
+.emp-top { display:flex; align-items:center; justify-content:space-between; margin-bottom:12px; }
+.emp-name { font-size:14px; font-weight:600; color:var(--text); margin-bottom:2px; }
+.emp-role { font-size:9px; color:var(--text-muted); text-transform:uppercase; letter-spacing:0.1em; }
+.emp-pct { font-family:'Cormorant Garamond',serif; font-size:26px; font-weight:700; color:var(--gold); }
+.emp-bar { height:3px; background:var(--s4); border-radius:2px; overflow:hidden; }
+.emp-bar-fill { height:100%; border-radius:2px; transition:width 0.7s ease; }
+.fill-high { background:var(--green); }
+.fill-mid { background:var(--orange); }
+.fill-low { background:var(--red); }
+.emp-expand { display:none; margin-top:12px; padding-top:12px; border-top:1px solid var(--border); }
+.emp-expand.show { display:block; }
+.emp-metric-txt { font-size:12px; color:var(--text-dim); background:var(--s3); padding:8px 10px; border-radius:6px; }
+.no-data-txt { font-size:12px; color:var(--text-muted); font-style:italic; }
+
+/* TASK SECTIONS */
+.task-sec { background:var(--s2); border:1px solid var(--border); border-radius:10px; margin-bottom:8px; overflow:hidden; }
+.task-sec-hdr { display:flex; align-items:center; justify-content:space-between; padding:14px 18px; cursor:pointer; user-select:none; transition:background 0.15s; }
+.task-sec-hdr:hover { background:var(--gold-bg); }
+.ts-left { display:flex; align-items:center; gap:10px; }
+.ts-lbl { font-size:13px; font-weight:500; color:var(--text); }
+.ts-ct { font-size:10px; color:var(--text-muted); background:var(--s3); border:1px solid var(--border); padding:2px 9px; border-radius:20px; font-family:'DM Mono',monospace; }
+.ts-chev { color:var(--text-muted); font-size:10px; transition:transform 0.2s; }
+.task-sec.open .ts-chev { transform:rotate(180deg); }
+.ts-body { display:none; padding:0 18px 14px; }
+.task-sec.open .ts-body { display:block; }
+.task-item { display:flex; align-items:flex-start; gap:11px; padding:10px 0; border-bottom:1px solid var(--border); }
+.task-item:last-child { border-bottom:none; }
+.task-chk { width:16px; height:16px; border:1.5px solid var(--border2); border-radius:4px; flex-shrink:0; margin-top:2px; cursor:pointer; display:flex; align-items:center; justify-content:center; transition:all 0.15s; }
+.task-chk.chk { background:var(--gold); border-color:var(--gold); }
+.task-chk.chk::after { content:''; width:8px; height:5px; border-left:2px solid var(--bg); border-bottom:2px solid var(--bg); transform:rotate(-45deg) translateY(-1px); display:block; }
+.task-txt { flex:1; font-size:13px; color:var(--text); line-height:1.5; transition:all 0.2s; }
+.task-txt.done { color:var(--text-muted); text-decoration:line-through; }
+.task-del { background:none; border:none; color:var(--text-muted); font-size:14px; cursor:pointer; padding:0 3px; line-height:1; opacity:0; transition:opacity 0.2s; }
+.task-item:hover .task-del { opacity:1; }
+.task-del:hover { color:var(--red); }
+.add-row { display:flex; gap:7px; margin-top:10px; }
+.add-inp { flex:1; background:var(--s3); border:1px solid var(--border); border-radius:6px; padding:8px 12px; font-family:'Inter',sans-serif; font-size:12px; color:var(--text); outline:none; transition:border-color 0.2s; }
+.add-inp:focus { border-color:var(--gold3); }
+.add-inp::placeholder { color:var(--text-muted); }
+
+/* ASSIGN TAB */
+.assign-box { background:var(--s2); border:1px solid var(--border); border-radius:12px; padding:24px; margin-bottom:24px; }
+.assign-box-title { font-size:18px; font-weight:600; color:var(--text); margin-bottom:4px; }
+.assign-box-sub { font-size:12px; color:var(--text-dim); margin-bottom:20px; }
+.assign-row-fields { display:flex; gap:10px; margin-bottom:12px; }
+.form-sel, .form-inp { background:var(--s3); border:1px solid var(--border); border-radius:8px; padding:10px 13px; font-family:'Inter',sans-serif; font-size:13px; color:var(--text); outline:none; transition:border-color 0.2s; appearance:none; }
+.form-sel { flex:0 0 220px; cursor:pointer; }
+.form-inp { flex:1; }
+.form-sel:focus, .form-inp:focus { border-color:var(--gold3); }
+.assign-all-label { font-size:9px; color:var(--gold); text-transform:uppercase; letter-spacing:0.18em; font-weight:600; margin-bottom:12px; display:block; }
+.assign-group-label { font-size:9px; color:var(--text-muted); text-transform:uppercase; letter-spacing:0.14em; margin-bottom:8px; margin-top:12px; display:block; }
+.assign-card { background:var(--s3); border:1px solid var(--border); border-radius:8px; padding:12px 14px; display:flex; align-items:flex-start; gap:12px; margin-bottom:6px; transition:border-color 0.2s; }
+.assign-card:hover { border-color:var(--border2); }
+.assign-card-chk { width:16px; height:16px; border:1.5px solid var(--border2); border-radius:4px; flex-shrink:0; margin-top:2px; display:flex; align-items:center; justify-content:center; }
+.assign-card-body { flex:1; }
+.assign-card-task { font-size:13px; color:var(--text); margin-bottom:3px; }
+.assign-card-meta { font-size:10px; color:var(--gold3); font-family:'DM Mono',monospace; }
+.assign-card-del { background:none; border:none; color:var(--text-muted); font-size:14px; cursor:pointer; opacity:0; transition:opacity 0.2s; }
+.assign-card:hover .assign-card-del { opacity:1; }
+.assign-card-del:hover { color:var(--red); }
+
+/* BUTTONS */
+.btn-gold { background:var(--gold); color:var(--bg); border:none; border-radius:7px; padding:10px 20px; font-family:'Inter',sans-serif; font-size:12px; font-weight:600; letter-spacing:0.06em; text-transform:uppercase; cursor:pointer; transition:all 0.2s; display:inline-flex; align-items:center; gap:6px; }
+.btn-gold:hover { background:var(--gold2); }
+.btn-sm { padding:7px 14px; font-size:11px; }
+.btn-ghost { background:transparent; color:var(--text-muted); border:1px solid var(--border); border-radius:7px; padding:9px 18px; font-family:'Inter',sans-serif; font-size:12px; cursor:pointer; transition:all 0.2s; }
+.btn-ghost:hover { border-color:var(--gold3); color:var(--text); }
+
+/* GOALS */
+.goals-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(240px,1fr)); gap:14px; margin-bottom:18px; }
+.goal-field { display:flex; flex-direction:column; gap:6px; }
+.form-lbl { font-size:9px; color:var(--text-muted); text-transform:uppercase; letter-spacing:0.14em; }
+.form-inp-full { width:100%; background:var(--s3); border:1px solid var(--border); border-radius:8px; padding:10px 13px; font-family:'Inter',sans-serif; font-size:13px; color:var(--text); outline:none; transition:border-color 0.2s; }
+.form-inp-full:focus { border-color:var(--gold3); }
+.form-inp-full::placeholder { color:var(--text-muted); }
+.goal-hist-card { background:var(--s2); border:1px solid var(--border); border-radius:10px; overflow:hidden; }
+.goal-week-row { padding:14px 18px; border-bottom:1px solid var(--border); }
+.goal-week-row:last-child { border-bottom:none; }
+.gw-lbl { font-size:9px; color:var(--gold); text-transform:uppercase; letter-spacing:0.14em; font-weight:600; margin-bottom:10px; }
+.gw-items { display:grid; grid-template-columns:repeat(auto-fit,minmax(140px,1fr)); gap:8px; }
+.gw-item { background:var(--s3); border-radius:6px; padding:8px 10px; }
+.gw-item-lbl { font-size:9px; color:var(--text-muted); text-transform:uppercase; letter-spacing:0.1em; }
+.gw-item-val { font-size:14px; color:var(--text); font-weight:600; margin-top:3px; }
+
+/* ANALYTICS */
+.analytics-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(220px,1fr)); gap:14px; margin-bottom:18px; }
+.kpi-row { display:grid; grid-template-columns:repeat(4,1fr); gap:12px; margin-bottom:22px; }
+.kpi-card { background:var(--s2); border:1px solid var(--border); border-radius:10px; padding:20px; text-align:center; }
+.kpi-val { font-family:'Cormorant Garamond',serif; font-size:40px; font-weight:700; margin-bottom:5px; }
+.kpi-lbl { font-size:9px; color:var(--text-muted); text-transform:uppercase; letter-spacing:0.14em; }
+.ab-grid { display:grid; grid-template-columns:1fr 1fr; gap:10px; }
+.ab-card { background:var(--s2); border:1px solid var(--border); border-radius:10px; padding:18px; }
+.ab-ttl { font-size:9px; font-weight:700; text-transform:uppercase; letter-spacing:0.14em; margin-bottom:10px; }
+.ab-ttl.work { color:var(--orange); }
+.ab-ttl.well { color:var(--green); }
+.ab-ttl.urgent { color:var(--red); }
+.ab-ttl.opp { color:var(--blue); }
+.ab-body { font-size:13px; color:var(--text-dim); line-height:1.7; }
+
+/* STRATEGY */
+.strat-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(270px,1fr)); gap:12px; margin-bottom:20px; }
+.strat-card { background:var(--s2); border:1px solid var(--border); border-radius:10px; overflow:hidden; }
+.strat-hdr { padding:12px 16px; border-bottom:1px solid var(--border); display:flex; align-items:center; gap:8px; }
+.strat-ico { font-size:13px; }
+.strat-ttl { font-size:11px; font-weight:600; color:var(--text-dim); text-transform:uppercase; letter-spacing:0.08em; }
+.strat-ta { width:100%; background:transparent; border:none; padding:14px 16px; font-family:'Inter',sans-serif; font-size:13px; color:var(--text); resize:none; min-height:130px; outline:none; line-height:1.6; }
+.strat-ta::placeholder { color:var(--text-muted); }
+.dec-log { background:var(--s2); border:1px solid var(--border); border-radius:10px; overflow:hidden; }
+.dec-input-row { display:flex; gap:9px; padding:14px 18px; border-bottom:1px solid var(--border); }
+.dec-entry { padding:12px 18px; border-bottom:1px solid var(--border); display:flex; gap:14px; }
+.dec-entry:last-child { border-bottom:none; }
+.dec-time { font-size:10px; color:var(--gold3); white-space:nowrap; min-width:86px; padding-top:2px; font-family:'DM Mono',monospace; }
+.dec-txt { font-size:13px; color:var(--text); line-height:1.5; }
+
+/* MY TASKS */
+.my-tasks-strip { display:flex; align-items:center; gap:20px; background:var(--s2); border:1px solid var(--border); border-radius:10px; padding:20px 24px; margin-bottom:20px; }
+.ring-wrap { position:relative; width:80px; height:80px; flex-shrink:0; }
+.ring { width:80px; height:80px; transform:rotate(-90deg); }
+.ring-bg { fill:none; stroke:var(--s4); stroke-width:6; }
+.ring-fill { fill:none; stroke:var(--gold); stroke-width:6; stroke-linecap:round; stroke-dasharray:226; stroke-dashoffset:226; transition:stroke-dashoffset 0.8s ease; }
+.ring-label { position:absolute; top:50%; left:50%; transform:translate(-50%,-50%); text-align:center; }
+.ring-pct { font-family:'Cormorant Garamond',serif; font-size:20px; font-weight:700; color:var(--gold); display:block; line-height:1; }
+.ring-done { font-size:9px; color:var(--text-muted); display:block; margin-top:2px; }
+.my-tasks-greeting { font-family:'Cormorant Garamond',serif; font-size:22px; font-weight:600; color:var(--text); margin-bottom:3px; }
+.my-tasks-sub { font-size:12px; color:var(--text-dim); }
+
+/* CHART */
+.chart-card { background:var(--s2); border:1px solid var(--border); border-radius:10px; padding:18px 20px; margin-bottom:16px; }
+.chart-title { font-size:10px; color:var(--text-muted); text-transform:uppercase; letter-spacing:0.14em; font-weight:600; margin-bottom:14px; }
+.chart-bars { display:flex; gap:8px; align-items:flex-end; height:70px; }
+.bar-col { flex:1; display:flex; flex-direction:column; align-items:center; gap:4px; height:100%; justify-content:flex-end; }
+.bar-fill { width:100%; border-radius:3px 3px 0 0; min-height:3px; background:var(--gold); opacity:0.65; transition:height 0.5s ease; }
+.bar-fill.empty { background:var(--s4); opacity:1; }
+.bar-fill.today { opacity:1; }
+.bar-day { font-size:9px; color:var(--text-muted); }
+.bar-pct { font-size:9px; color:var(--text-dim); font-family:'DM Mono',monospace; }
+
+/* SELF NOTES */
+.self-notes-card { background:var(--s2); border:1px solid var(--gold3); border-radius:10px; margin-bottom:12px; overflow:hidden; }
+.self-notes-hdr { padding:12px 18px; background:var(--gold-bg); border-bottom:1px solid var(--gold3); display:flex; align-items:center; gap:8px; }
+.self-notes-title { font-size:10px; font-weight:600; color:var(--gold); text-transform:uppercase; letter-spacing:0.14em; }
+
+/* NOTES */
+.notes-grid { display:grid; grid-template-columns:1fr 1fr; gap:12px; }
+.notes-card { background:var(--s2); border:1px solid var(--border); border-radius:10px; overflow:hidden; }
+.notes-hdr { padding:11px 16px; border-bottom:1px solid var(--border); font-size:10px; font-weight:600; color:var(--text-muted); text-transform:uppercase; letter-spacing:0.12em; }
+.notes-ta { width:100%; background:transparent; border:none; padding:13px 16px; font-family:'Inter',sans-serif; font-size:13px; color:var(--text); resize:none; min-height:130px; outline:none; line-height:1.6; }
+.notes-ta::placeholder { color:var(--text-muted); }
+
+/* HELP */
+.help-card { background:var(--s2); border:1px solid var(--border); border-radius:10px; padding:20px; margin-bottom:10px; }
+.help-title { font-size:11px; font-weight:600; color:var(--gold); text-transform:uppercase; letter-spacing:0.12em; margin-bottom:12px; }
+.help-body { font-size:13px; color:var(--text-dim); line-height:1.8; }
+.help-body code { background:var(--s3); border:1px solid var(--border); border-radius:3px; padding:2px 7px; font-family:'DM Mono',monospace; font-size:11px; color:var(--gold2); }
+.help-step { display:flex; gap:11px; margin-bottom:8px; align-items:flex-start; }
+.help-num { width:20px; height:20px; background:var(--gold); color:var(--bg); border-radius:50%; font-size:10px; font-weight:700; display:flex; align-items:center; justify-content:center; flex-shrink:0; margin-top:1px; }
+
+/* SEC HDR */
+.sec-hdr { display:flex; align-items:center; justify-content:space-between; margin-bottom:14px; }
+.sec-title { font-size:11px; font-weight:600; color:var(--text-dim); text-transform:uppercase; letter-spacing:0.14em; }
+
+/* TOAST */
+.toast { position:fixed; bottom:20px; right:20px; background:var(--s2); border:1px solid var(--gold3); border-radius:8px; padding:11px 17px; font-size:13px; color:var(--text); z-index:9999; transform:translateY(50px); opacity:0; transition:all 0.3s; }
+.toast.show { transform:translateY(0); opacity:1; }
+.empty { text-align:center; padding:28px; color:var(--text-muted); font-size:13px; }
+.spacer { height:12px; }
+
+/* RESPONSIVE */
+@media(max-width:1024px) { .metrics-grid { grid-template-columns:repeat(2,1fr); } .kpi-row { grid-template-columns:repeat(2,1fr); } }
+@media(max-width:680px) {
+  .page { padding:18px 16px; }
+  .metrics-grid { grid-template-columns:1fr 1fr; }
+  .team-grid { grid-template-columns:1fr; }
+  .ab-grid { grid-template-columns:1fr; }
+  .notes-grid { grid-template-columns:1fr; }
+  .strat-grid { grid-template-columns:1fr; }
+  .goals-grid { grid-template-columns:1fr; }
+  .kpi-row { grid-template-columns:1fr 1fr; }
+  .my-tasks-strip { flex-direction:column; text-align:center; }
+  .assign-row-fields { flex-direction:column; }
+  .form-sel { flex:none; }
+  .tab-btn { padding:12px 10px; font-size:11px; }
+}
+@media(max-width:440px) { .metrics-grid { grid-template-columns:1fr; } .kpi-row { grid-template-columns:1fr; } }
+
+  .modal-overlay { display:none; position:fixed; top:0; left:0; width:100%; height:100%; background:rgba(0,0,0,0.75); z-index:1000; align-items:center; justify-content:center; }
+  .modal-overlay.open { display:flex; }
+  .modal-box { background:var(--s1); border:1px solid var(--border); border-radius:12px; width:90%; max-width:500px; max-height:80vh; overflow-y:auto; }
+  .modal-header { padding:16px 20px; border-bottom:1px solid var(--border); display:flex; align-items:center; justify-content:space-between; position:sticky; top:0; background:var(--s1); z-index:1; }
+  .modal-title { font-size:14px; font-weight:600; color:var(--text); }
+  .modal-close { background:none; border:none; color:var(--text-muted); font-size:20px; cursor:pointer; padding:0 4px; line-height:1; }
+  .modal-body { padding:16px 20px; }
+  .modal-empty { font-size:13px; color:var(--text-muted); padding:20px 0; text-align:center; }
+</style>
+</head>
+<body>
+<div class="modal-overlay" id="historyModal" onclick="if(event.target===this)this.classList.remove('open')">
+  <div class="modal-box">
+    <div class="modal-header"><div class="modal-title" id="modalTitle">History</div><button class="modal-close" onclick="document.getElementById('historyModal').classList.remove('open')">&#10005;</button></div>
+    <div class="modal-body" id="modalBody"></div>
+  </div>
+</div>
+
+<!-- HEADER -->
+<div class="header">
+  <div class="header-inner">
+    <div class="header-left">
+      <div class="avatar">DS</div>
+      <div>
+        <div class="brand-name">Daman &mdash; Daman Textiles</div>
+        <div class="brand-sub">Daman Textiles &nbsp;&bull;&nbsp; Managing Director</div>
+      </div>
+    </div>
+    <div class="header-right">
+      <div class="date-txt" id="dateChip"></div>
+      <div class="refresh-btn" onclick="refreshCommand()">
+        <div class="sync-dot" id="syncDot"></div>
+        <span class="refresh-label" id="syncLabel">Refresh</span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- PROGRESS STRIP -->
+<div class="progress-strip">
+  <div class="progress-strip-inner">
+    <span class="ps-label">My Tasks Today</span>
+    <div class="ps-track"><div class="ps-fill" id="psFill"></div></div>
+    <span class="ps-count" id="psCount">0 / 0</span>
+    <button class="ps-newday" onclick="newDay()">&#9675; New Day</button>
+  </div>
+</div>
+
+<!-- TABS -->
+<div class="tabs-bar">
+  <div class="tabs-inner">
+    <button class="tab-btn active" onclick="showTab('command',this)"><span class="tab-icon">&#9670;</span> Command</button>
+    <button class="tab-btn" onclick="showTab('assign',this)"><span class="tab-icon">&#9889;</span> Assign Tasks</button>
+    <button class="tab-btn" onclick="showTab('mytasks',this)"><span class="tab-icon">&#9711;</span> My Tasks</button>
+    <button class="tab-btn" onclick="showTab('goals',this)"><span class="tab-icon">&#9651;</span> Weekly Goals</button>
+    <button class="tab-btn" onclick="showTab('analytics',this)"><span class="tab-icon">&#9636;</span> Analytics</button>
+    <button class="tab-btn" onclick="showTab('history',this)"><span class="tab-icon">&#9776;</span> History</button>
+    <button class="tab-btn" onclick="showTab('strategy',this)"><span class="tab-icon">&#9670;</span> Strategy and Notes</button>
+    <button class="tab-btn" onclick="showTab('help',this)"><span class="tab-icon">&#9432;</span> Help</button>
+  </div>
+</div>
+
+<!-- COMMAND -->
+<div class="tab-content active" id="tab-command">
+  <div class="page">
+    <div class="page-hdr">
+      <div class="page-title"><span>&#9670;</span> Command Centre</div>
+      <div class="page-desc">Live team overview. Tap any card to expand. Auto-refreshes every 3 minutes.</div>
+    </div>
+    <div class="divider-line"></div>
+    <div class="metrics-grid">
+      <div class="metric-card mc-green"><div class="metric-lbl">Sales Progress</div><div class="metric-val" id="metric-sales">--</div><div class="metric-from">from Neha</div></div>
+      <div class="metric-card mc-blue"><div class="metric-lbl">Shipments</div><div class="metric-val" id="metric-shipments">--</div><div class="metric-from">In &#8595; / Out &#8593;</div></div>
+      <div class="metric-card mc-gold"><div class="metric-lbl">Collections Due</div><div class="metric-val" id="metric-collections">--</div><div class="metric-from">from Anita</div></div>
+      <div class="metric-card mc-red"><div class="metric-lbl">Outstanding Payables</div><div class="metric-val" id="metric-payables">--</div><div class="metric-from">from Vandana</div></div>
+    </div>
+    <div class="sec-hdr">
+      <span class="sec-title">Team Progress</span>
+      <button class="btn-ghost btn-sm" onclick="refreshCommand()">Refresh Now</button>
+    </div>
+    <div class="team-grid" id="teamGrid"><div class="empty">Hit Refresh Now to load team data</div></div>
+  </div>
+</div>
+
+<!-- ASSIGN -->
+<div class="tab-content" id="tab-assign">
+  <div class="page">
+    <div class="page-hdr">
+      <div class="page-title"><span>&#9889;</span> Assign to Team</div>
+      <div class="page-desc">Assign a task to any team member directly. It will be logged here under their name. Tell them verbally or send it - but its tracked here either way.</div>
+    </div>
+    <div class="divider-line"></div>
+    <div class="assign-box">
+      <div class="assign-box-title">New Assignment</div>
+      <div class="assign-box-sub">Select the person, type the task, and log it. You will see all assignments below.</div>
+      <div class="assign-row-fields">
+        <select class="form-sel" id="assignEmployee">
+          <option value="">-- Select person --</option>
+          <option value="dt_dinesh">Dinesh Sharma - General Manager</option>
+          <option value="dt_tania">Tania - EA 1</option>
+          <option value="dt_ea2">EA 2 - EA 2</option>
+          <option value="dt_parvinder">Parvinder - Payment Follow-Up</option>
+          <option value="dt_neha">Neha - Sales Coordinator</option>
+          <option value="dt_crm_senior">Senior CRM Executive</option>
+          <option value="dt_crm_junior">Junior CRM Executive</option>
+          <option value="dt_anita">Anita - Debit Accountant</option>
+          <option value="dt_vandana">Vandana - Credit Accountant</option>
+          <option value="dt_girdaari">Girdaari - MIS Executive</option>
+          <option value="dt_pc">Process Coordinator</option>
+          <option value="dt_reception">Receptionist</option>
+          <option value="dt_danniel">Danniel - Inventory Manager</option>
+          <option value="dt_jiya">Jiya - Shadecard Executive</option>
+        </select>
+        <input class="form-inp" id="assignTask" placeholder="Describe the task clearly..."/>
+      </div>
+      <button class="btn-gold" onclick="assignTask()"><span>&#9889;</span> Assign Task</button>
+    </div>
+    <span class="assign-all-label">All Assignments</span>
+    <div id="assignHistory"><div class="empty">No assignments yet</div></div>
+  </div>
+</div>
+
+<!-- MY TASKS -->
+<div class="tab-content" id="tab-mytasks">
+  <div class="page">
+    <div class="my-tasks-strip">
+      <div class="ring-wrap">
+        <svg class="ring" viewBox="0 0 80 80">
+          <circle class="ring-bg" cx="40" cy="40" r="36"/>
+          <circle class="ring-fill" id="ringFill" cx="40" cy="40" r="36"/>
+        </svg>
+        <div class="ring-label">
+          <span class="ring-pct" id="mdPct">0%</span>
+          <span class="ring-done" id="mdDone">0/0</span>
+        </div>
+      </div>
+      <div>
+        <div class="my-tasks-greeting">Good morning, Daman.</div>
+        <div class="my-tasks-sub">Your daily command tasks. Check them off as you move through the day.</div>
+      </div>
+    </div>
+    <div class="chart-card">
+      <div class="chart-title">Weekly Completion</div>
+      <div class="chart-bars" id="mdChart"></div>
+    </div>
+    <div id="mdTaskSections"></div>
+    <div class="self-notes-card">
+      <div class="self-notes-hdr"><span style="color:var(--gold);font-size:12px;">&#9733;</span><span class="self-notes-title">Notes to Self</span></div>
+      <div style="padding:12px 18px;">
+        <div id="selfNoteTasks"></div>
+        <div class="add-row" style="margin-top:10px;">
+          <input class="add-inp" id="selfNoteInput" placeholder="Add a note or quick reminder..."/>
+          <button class="btn-gold btn-sm" onclick="addSelfNote()">Add</button>
+        </div>
+      </div>
+    </div>
+    <div class="spacer"></div>
+    <div class="notes-grid">
+      <div class="notes-card"><div class="notes-hdr">Todays Notes</div><textarea class="notes-ta" id="mdTodayNotes" placeholder="Quick notes for today..." onblur="saveNotes()"></textarea></div>
+      <div class="notes-card"><div class="notes-hdr">Standing Reminders</div><textarea class="notes-ta" id="mdReminders" placeholder="Things to always keep in mind..." onblur="saveNotes()"></textarea></div>
+    </div>
+  </div>
+</div>
+
+<!-- GOALS -->
+<div class="tab-content" id="tab-goals">
+  <div class="page">
+    <div class="page-hdr"><div class="page-title"><span>&#9651;</span> Weekly Goals</div><div class="page-desc">Set every Monday. Review every Saturday.</div></div>
+    <div class="divider-line"></div>
+    <div class="assign-box">
+      <div class="goals-grid">
+        <div class="goal-field"><label class="form-lbl">Sales Target (Rs)</label><input class="form-inp-full" id="g_sales" type="number" placeholder="e.g. 500000"/></div>
+        <div class="goal-field"><label class="form-lbl">Number of Orders</label><input class="form-inp-full" id="g_orders" type="number" placeholder="e.g. 12"/></div>
+        <div class="goal-field"><label class="form-lbl">Collections Target (Rs)</label><input class="form-inp-full" id="g_collections" type="number" placeholder="e.g. 300000"/></div>
+        <div class="goal-field"><label class="form-lbl">Shipments to Clear</label><input class="form-inp-full" id="g_shipments" type="number" placeholder="e.g. 5"/></div>
+        <div class="goal-field"><label class="form-lbl">Leads to Convert</label><input class="form-inp-full" id="g_leads" type="number" placeholder="e.g. 3"/></div>
+        <div class="goal-field"><label class="form-lbl">Team Completion % Target</label><input class="form-inp-full" id="g_team" type="number" placeholder="e.g. 85"/></div>
+      </div>
+      <button class="btn-gold" onclick="saveGoals()">Save This Weeks Goals</button>
+    </div>
+    <div class="sec-hdr"><span class="sec-title">Goal History</span></div>
+    <div class="goal-hist-card" id="goalHistory"><div class="empty">No goals saved yet</div></div>
+  </div>
+</div>
+
+<!-- ANALYTICS -->
+<div class="tab-content" id="tab-analytics">
+  <div class="page">
+    <div class="page-hdr"><div class="page-title"><span>&#9636;</span> Analytics</div><div class="page-desc">Set your weekly target. All other figures are pushed live by your team.</div></div>
+    <div class="divider-line"></div>
+
+    <!-- Dad enters only the weekly sales target -->
+    <div class="assign-box" style="margin-bottom:20px;">
+      <div class="sec-hdr"><span class="sec-title">Your Input</span></div>
+      <div class="analytics-grid" style="grid-template-columns:1fr;margin-top:12px;">
+        <div class="goal-field"><label class="form-lbl">Weekly Sales Target (Rs)</label><input class="form-inp-full" id="a_st" type="number" placeholder="0" oninput="calcKPIs()"/></div>
+      </div>
+      <button class="btn-ghost btn-sm" onclick="saveAnalytics()">Save Target</button>
+    </div>
+
+    <!-- Live figures from team -->
+    <div class="sec-hdr"><span class="sec-title">Live from Team</span><button class="btn-ghost btn-sm" onclick="loadLiveMetrics()" style="margin-left:auto;">&#8635; Refresh</button></div>
+    <div style="display:grid;grid-template-columns:repeat(2,1fr);gap:12px;margin-top:12px;margin-bottom:20px;">
+      <div style="background:var(--s2);border:1px solid var(--border);border-radius:10px;padding:16px;">
+        <div style="font-size:11px;color:var(--text-muted);text-transform:uppercase;letter-spacing:0.1em;margin-bottom:6px;">Actual Sales <span style="opacity:0.5;">— from Neha</span></div>
+        <div style="font-size:22px;font-weight:700;color:var(--green);" id="live_sales">--</div>
+        <div style="font-size:11px;color:var(--text-muted);margin-top:3px;" id="live_sales_time"></div>
+      </div>
+      <div style="background:var(--s2);border:1px solid var(--border);border-radius:10px;padding:16px;">
+        <div style="font-size:11px;color:var(--text-muted);text-transform:uppercase;letter-spacing:0.1em;margin-bottom:6px;">Inbound Shipments <span style="opacity:0.5;">— from EA 2</span></div>
+        <div style="font-size:22px;font-weight:700;color:var(--blue);" id="live_shipments">--</div>
+        <div style="font-size:11px;color:var(--text-muted);margin-top:3px;" id="live_shipments_time"></div>
+      </div>
+      <div style="background:var(--s2);border:1px solid var(--border);border-radius:10px;padding:16px;">
+        <div style="font-size:11px;color:var(--text-muted);text-transform:uppercase;letter-spacing:0.1em;margin-bottom:6px;">Outbound Shipments <span style="opacity:0.5;">— from Danniel</span></div>
+        <div style="font-size:22px;font-weight:700;color:var(--accent);" id="live_outbound">--</div>
+        <div style="font-size:11px;color:var(--text-muted);margin-top:3px;" id="live_outbound_time"></div>
+      </div>
+      <div style="background:var(--s2);border:1px solid var(--border);border-radius:10px;padding:16px;">
+        <div style="font-size:11px;color:var(--text-muted);text-transform:uppercase;letter-spacing:0.1em;margin-bottom:6px;">Total Receivables <span style="opacity:0.5;">— from Anita</span></div>
+        <div style="font-size:22px;font-weight:700;color:var(--gold);" id="live_receivables">--</div>
+        <div style="font-size:11px;color:var(--text-muted);margin-top:3px;" id="live_overdue"></div>
+      </div>
+      <div style="background:var(--s2);border:1px solid var(--border);border-radius:10px;padding:16px;">
+        <div style="font-size:11px;color:var(--text-muted);text-transform:uppercase;letter-spacing:0.1em;margin-bottom:6px;">Total Payables <span style="opacity:0.5;">— from Vandana</span></div>
+        <div style="font-size:22px;font-weight:700;color:var(--red);" id="live_payables">--</div>
+        <div style="font-size:11px;color:var(--text-muted);margin-top:3px;" id="live_payables_time"></div>
+      </div>
+      <div style="background:var(--s2);border:1px solid var(--border);border-radius:10px;padding:16px;">
+        <div style="font-size:11px;color:var(--text-muted);text-transform:uppercase;letter-spacing:0.1em;margin-bottom:6px;">Active Leads <span style="opacity:0.5;">— from Neha</span></div>
+        <div style="font-size:22px;font-weight:700;color:var(--accent);" id="live_leads">--</div>
+        <div style="font-size:11px;color:var(--text-muted);margin-top:3px;" id="live_leads_time"></div>
+      </div>
+      <div style="background:var(--s2);border:1px solid var(--border);border-radius:10px;padding:16px;">
+        <div style="font-size:11px;color:var(--text-muted);text-transform:uppercase;letter-spacing:0.1em;margin-bottom:6px;">Leads Converted <span style="opacity:0.5;">— from Neha</span></div>
+        <div style="font-size:22px;font-weight:700;color:var(--gold);" id="live_converted">--</div>
+        <div style="font-size:11px;color:var(--text-muted);margin-top:3px;" id="live_converted_time"></div>
+      </div>
+    </div>
+
+    <div class="kpi-row">
+      <div class="kpi-card"><div class="kpi-val" id="kpi1" style="color:var(--green)">0%</div><div class="kpi-lbl">Sales Achievement</div></div>
+      <div class="kpi-card"><div class="kpi-val" id="kpi2" style="color:var(--blue)">0%</div><div class="kpi-lbl">Collection Rate</div></div>
+      <div class="kpi-card"><div class="kpi-val" id="kpi3" style="color:var(--gold)">0%</div><div class="kpi-lbl">Lead Conversion</div></div>
+      <div class="kpi-card"><div class="kpi-val" id="kpi4" style="color:var(--red)">0%</div><div class="kpi-lbl">Overdue Risk</div></div>
+    </div>
+    <div class="sec-hdr"><span class="sec-title">Action Board</span></div>
+    <div class="ab-grid">
+      <div class="ab-card"><div class="ab-ttl work">Work On This</div><div class="ab-body" id="ab_work">Enter numbers above to generate insights.</div></div>
+      <div class="ab-card"><div class="ab-ttl well">Doing Well</div><div class="ab-body" id="ab_well">-</div></div>
+      <div class="ab-card"><div class="ab-ttl urgent">Urgent</div><div class="ab-body" id="ab_urgent">-</div></div>
+      <div class="ab-card"><div class="ab-ttl opp">Opportunity</div><div class="ab-body" id="ab_opp">-</div></div>
+    </div>
+    <div class="sec-hdr" style="margin-top:24px;"><span class="sec-title">Team Performance This Week</span><button class="btn-ghost btn-sm" onclick="loadTeamAnalytics()" style="margin-left:auto;">Analyse Now</button></div>
+    <div id="teamAnalyticsBody" style="margin-top:12px;">
+      <div style="font-size:13px;color:var(--text-muted);padding:16px 0;text-align:center;">Click Analyse Now to load team performance data.</div>
+    </div>
+  </div>
+</div>
+
+<!-- STRATEGY -->
+<div class="tab-content" id="tab-history">
+  <div class="page">
+    <div class="page-hdr"><div class="page-title">&#9776; Team History</div><div class="page-desc">View any employee's tasks for any day this week. Read only.</div></div>
+    <div class="divider-line"></div>
+    <div style="display:flex;gap:12px;margin-bottom:20px;flex-wrap:wrap;">
+      <div style="flex:1;min-width:160px;">
+        <div class="form-lbl" style="margin-bottom:6px;">Employee</div>
+        <select id="historyEmployee" class="form-inp-full" onchange="loadHistoryTab()">
+          <option value="">Select employee...</option>
+        </select>
+      </div>
+      <div style="flex:1;min-width:160px;">
+        <div class="form-lbl" style="margin-bottom:6px;">Day</div>
+        <select id="historyDay" class="form-inp-full" onchange="loadHistoryTab()">
+          <option value="">Select day...</option>
+        </select>
+      </div>
+    </div>
+    <div id="historyTabResult" style="margin-top:8px;"></div>
+  </div>
+</div>
+
+<!-- STRATEGY -->
+<div class="tab-content" id="tab-strategy">
+  <div class="page">
+    <div class="page-hdr" style="display:flex;align-items:flex-start;justify-content:space-between;">
+      <div><div class="page-title"><span>&#9670;</span> Strategy and Notes</div><div class="page-desc">Private. Only visible here. Saves automatically.</div></div>
+      <button class="btn-gold btn-sm" onclick="saveStrategy()">Save All</button>
+    </div>
+    <div class="divider-line"></div>
+    <div class="strat-grid">
+      <div class="strat-card"><div class="strat-hdr"><span class="strat-ico">&#9653;</span><span class="strat-ttl">Todays Focus</span></div><textarea class="strat-ta" id="s_focus" placeholder="What must happen today above all else..." onblur="saveStrategy()"></textarea></div>
+      <div class="strat-card"><div class="strat-hdr"><span class="strat-ico">&#9670;</span><span class="strat-ttl">Watch List</span></div><textarea class="strat-ta" id="s_watch" placeholder="People or situations to monitor..." onblur="saveStrategy()"></textarea></div>
+      <div class="strat-card"><div class="strat-hdr"><span class="strat-ico">&#9651;</span><span class="strat-ttl">Business Direction</span></div><textarea class="strat-ta" id="s_direction" placeholder="Where are we heading this month..." onblur="saveStrategy()"></textarea></div>
+      <div class="strat-card"><div class="strat-hdr"><span class="strat-ico">&#9670;</span><span class="strat-ttl">People and Team</span></div><textarea class="strat-ta" id="s_people" placeholder="Team observations, morale, performance..." onblur="saveStrategy()"></textarea></div>
+    </div>
+    <div class="sec-hdr"><span class="sec-title">Decisions Log</span><span style="font-size:11px;color:var(--text-muted);">Permanent timestamped record</span></div>
+    <div class="dec-log">
+      <div class="dec-input-row">
+        <input class="form-inp-full" id="decisionInput" placeholder="Log a decision made today..." style="flex:1;margin-bottom:0;"/>
+        <button class="btn-gold btn-sm" onclick="logDecision()">Log</button>
+      </div>
+      <div id="decisionsLog"><div class="empty">No decisions logged yet</div></div>
+    </div>
+  </div>
+</div>
+
+<!-- HELP -->
+<div class="tab-content" id="tab-help">
+  <div class="page">
+    <div class="page-hdr"><div class="page-title"><span>&#9432;</span> Self-Maintenance Guide</div><div class="page-desc">Everything you need to keep this system running without outside help.</div></div>
+    <div class="divider-line"></div>
+    <div class="help-card"><div class="help-title">How The System Works</div><div class="help-body">
+      <div class="help-step"><div class="help-num">1</div><div>Every employee opens their HTML file from Google Drive in Chrome each morning</div></div>
+      <div class="help-step"><div class="help-num">2</div><div>They check off tasks throughout the day - data saves to their browser and syncs to the Sheet</div></div>
+      <div class="help-step"><div class="help-num">3</div><div>You hit Refresh on Command - all team progress loads live from the Sheet</div></div>
+      <div class="help-step"><div class="help-num">4</div><div>You assign tasks here - they appear on the employees page within 3 minutes automatically</div></div>
+      <div class="help-step"><div class="help-num">5</div><div>Files MUST be opened from Google Drive links in Chrome - not from the Downloads folder</div></div>
+    </div></div>
+    <div class="help-card"><div class="help-title">System Details</div><div class="help-body">Sheet ID: <code>1chT5g8Ar9fHCL_c4pOmjwBisMo1uwWLRN79mIjpSDBw</code><br><br>Script URL: <code>https://script.google.com/macros/s/AKfycbz7PI11FMksMIBS-BR-7PGZBi2iNkOGH9yc4170VY0a-xunkfWpE5DCOAzpC0J4AbRM2Q/exec</code></div></div>
+    <div class="help-card"><div class="help-title">Common Fixes</div><div class="help-body">
+      <strong style="color:var(--text)">Sync not working:</strong> Go to Apps Script - Deploy - New Deployment - redeploy as Web App. URL stays the same.<br><br>
+      <strong style="color:var(--text)">Employee page lost data:</strong> Chrome Settings - Privacy - Site Data - find drive.google.com - clear only that files data. Reload.<br><br>
+      <strong style="color:var(--text)">Assigned task not showing:</strong> Employee polls every 3 minutes. Wait or ask them to reload their page.
+    </div></div>
+    <div class="help-card"><div class="help-title">Adding a New Employee</div><div class="help-body">
+      <div class="help-step"><div class="help-num">1</div><div>Open the Assistant Accountant template file</div></div>
+      <div class="help-step"><div class="help-num">2</div><div>Change ENAME to the new persons name</div></div>
+      <div class="help-step"><div class="help-num">3</div><div>Change STORE to a new unique key - e.g. dt_newname</div></div>
+      <div class="help-step"><div class="help-num">4</div><div>Upload to Drive and share the Drive link with the employee</div></div>
+      <div class="help-step"><div class="help-num">5</div><div>Add their name to the Assign Tasks dropdown in this file</div></div>
+    </div></div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+var SCRIPT_URL = "https://script.google.com/macros/s/AKfycbz7PI11FMksMIBS-BR-7PGZBi2iNkOGH9yc4170VY0a-xunkfWpE5DCOAzpC0J4AbRM2Q/exec";
+var STORE = "md_daman_v3";
+
+var EMPLOYEE_META = {
+  "dt_dinesh":     { name:"Dinesh Sharma",       role:"General Manager" },
+  "dt_tania":      { name:"Tania",               role:"EA 1 - Operations" },
+  "dt_ea2":        { name:"EA 2",                role:"EA 2 - Operations" },
+  "dt_parvinder":  { name:"Parvinder",           role:"Payment Follow-Up" },
+  "dt_neha":       { name:"Neha",                role:"Sales Coordinator" },
+  "dt_crm_senior": { name:"Senior CRM",          role:"Senior CRM Executive" },
+  "dt_crm_junior": { name:"Junior CRM",          role:"Junior CRM Executive" },
+  "dt_anita":      { name:"Anita",               role:"Debit Accountant" },
+  "dt_vandana":    { name:"Vandana",             role:"Credit Accountant" },
+  "dt_girdaari":   { name:"Girdaari",            role:"MIS Executive" },
+  "dt_pc":         { name:"Process Coordinator", role:"Process and Workflows" },
+  "dt_reception":  { name:"Receptionist",        role:"Reception and Office" },
+  "dt_danniel":    { name:"Danniel",             role:"Inventory Manager" },
+  "dt_jiya":       { name:"Jiya",               role:"Shadecard Executive" }
+};
+
+var METRIC_MAP = { "dt_neha":"metric-sales", "dt_anita":"metric-collections", "dt_vandana":"metric-payables" };
+
+var DEFAULT_TASKS = {
+  "Morning Brief": ["Review overnight messages and emails","Check todays calendar and confirm all meetings","Review team attendance - flag absences to GM"],
+  "Team Check": ["Check team progress on Command tab","Follow up with GM on any blockers","Assign urgent tasks via Assign tab if needed"],
+  "MIS and Reports": ["Review daily MIS report from Girdaari","Check receivables ageing report from Anita","Review shipment status update from Tania"],
+  "Financial": ["Review collections status - approve any payment plans","Approve pending vendor payments above threshold","Check payables position from Vandana"],
+  "Sales and External": ["Check sales pipeline update from Neha","Review key buyer communications","Check Senior CRM on top accounts status"],
+  "End of Day": ["Log any key decisions in Strategy tab","Set priorities for tomorrow","Review what was completed vs planned today"]
+};
+
+var state = {
+  tasks:{}, selfNotes:[], weekly:[0,0,0,0,0,0],
+  notes:{today:"",reminders:""},
+  goals:[], analytics:{},
+  strategy:{focus:"",watch:"",direction:"",people:""},
+  decisions:[], assignments:[]
+};
+
+function showTab(id, btn) {
+  document.querySelectorAll(".tab-content").forEach(function(e){ e.classList.remove("active"); });
+  document.querySelectorAll(".tab-btn").forEach(function(e){ e.classList.remove("active"); });
+  document.getElementById("tab-" + id).classList.add("active");
+  if (btn) btn.classList.add("active");
+  if (id === "analytics") {
+    // Re-render cached metrics now that elements are visible
+    if (state.liveMetrics) renderLiveMetrics(state.liveMetrics);
+    else loadLiveMetrics();
+  }
+  if (id === "history") initHistoryTab();
+}
+
+function showToast(msg) {
+  var t = document.getElementById("toast");
+  t.textContent = msg; t.classList.add("show");
+  setTimeout(function(){ t.classList.remove("show"); }, 2500);
+}
+
+function setSyncDot(status) {
+  var dot = document.getElementById("syncDot");
+  var lbl = document.getElementById("syncLabel");
+  dot.className = "sync-dot " + status;
+  lbl.textContent = status === "live" ? "Loading" : status === "failed" ? "Failed" : "Refresh";
+}
+
+function saveData() { try { localStorage.setItem(STORE, JSON.stringify(state)); } catch(e) {} }
+
+function loadData() {
+  try {
+    var raw = localStorage.getItem(STORE);
+    if (!raw) return;
+    var s = JSON.parse(raw);
+    if (!s || typeof s !== "object") return;
+    if (s.tasks && Object.keys(s.tasks).length > 0) state.tasks = s.tasks;
+    if (s.selfNotes && s.selfNotes.length > 0) state.selfNotes = s.selfNotes;
+    if (s.weekly) state.weekly = s.weekly;
+    if (s.notes) state.notes = s.notes;
+    if (s.goals && s.goals.length > 0) state.goals = s.goals;
+    if (s.analytics) state.analytics = s.analytics;
+    if (s.strategy) state.strategy = s.strategy;
+    if (s.decisions && s.decisions.length > 0) state.decisions = s.decisions;
+    if (s.assignments && s.assignments.length > 0) state.assignments = s.assignments;
+  } catch(e) {}
+}
+
+function initTasks() {
+  if (!state.tasks || Object.keys(state.tasks).length === 0) {
+    state.tasks = {};
+    Object.keys(DEFAULT_TASKS).forEach(function(sec) {
+      state.tasks[sec] = DEFAULT_TASKS[sec].map(function(t, i) {
+        return { id: sec + "_" + i, text: t, done: false };
+      });
+    });
+  }
+}
+
+function countAll() {
+  var total = 0; var done = 0;
+  Object.keys(state.tasks).forEach(function(k) { total += state.tasks[k].length; done += state.tasks[k].filter(function(t){ return t.done; }).length; });
+  state.selfNotes.forEach(function(n){ total++; if (n.done) done++; });
+  return { total:total, done:done };
+}
+
+function updateProgress() {
+  var c = countAll();
+  var pct = c.total === 0 ? 0 : Math.round((c.done/c.total)*100);
+  document.getElementById("psFill").style.width = pct + "%";
+  document.getElementById("psCount").textContent = c.done + " / " + c.total;
+  document.getElementById("mdPct").textContent = pct + "%";
+  document.getElementById("mdDone").textContent = c.done + "/" + c.total;
+  var r = 36; var circ = 2 * Math.PI * r;
+  document.getElementById("ringFill").style.strokeDasharray = circ;
+  document.getElementById("ringFill").style.strokeDashoffset = circ - (pct/100)*circ;
+}
+
+function renderTasks() {
+  var container = document.getElementById("mdTaskSections");
+  container.innerHTML = "";
+  Object.keys(state.tasks).forEach(function(sec) {
+    var tasks = state.tasks[sec];
+    var done = tasks.filter(function(t){ return t.done; }).length;
+    var div = document.createElement("div");
+    div.className = "task-sec open";
+    div.innerHTML =
+      "<div class='task-sec-hdr' onclick='toggleSec(this)'>" +
+        "<div class='ts-left'><span class='ts-lbl'>" + sec + "</span><span class='ts-ct'>" + done + " / " + tasks.length + "</span></div>" +
+        "<span class='ts-chev'>&#9650;</span>" +
+      "</div>" +
+      "<div class='ts-body'><div id='tl_" + sec.replace(/ /g,"_") + "'></div>" +
+        "<div class='add-row'><input class='add-inp' placeholder='Add task...' onkeydown='addTaskKey(event,\"" + sec + "\")'/><button class='btn-gold btn-sm' onclick='addTaskBtn(this,\"" + sec + "\")'>Add</button></div>" +
+      "</div>";
+    container.appendChild(div);
+    renderTaskList(sec);
+  });
+  updateProgress();
+}
+
+function renderTaskList(sec) {
+  var el = document.getElementById("tl_" + sec.replace(/ /g,"_"));
+  if (!el) return;
+  el.innerHTML = "";
+  (state.tasks[sec] || []).forEach(function(task) {
+    var item = document.createElement("div");
+    item.className = "task-item";
+    item.innerHTML =
+      "<div class='task-chk" + (task.done ? " chk" : "") + "' onclick='toggleTask(\"" + sec + "\",\"" + task.id + "\")'></div>" +
+      "<div class='task-txt" + (task.done ? " done" : "") + "'>" + task.text + "</div>" +
+      "<button class='task-del' onclick='deleteTask(\"" + sec + "\",\"" + task.id + "\")'>&#10005;</button>";
+    el.appendChild(item);
+  });
+}
+
+function toggleTask(sec, id) {
+  var task = (state.tasks[sec] || []).find(function(t){ return t.id === id; });
+  if (!task) return;
+  task.done = !task.done;
+  renderTaskList(sec); updateProgress(); saveData(); syncProgress();
+  var el = document.getElementById("tl_" + sec.replace(/ /g,"_"));
+  if (el) { var hdr = el.closest(".task-sec").querySelector(".ts-ct"); if (hdr) { var d = state.tasks[sec].filter(function(t){ return t.done; }).length; hdr.textContent = d + " / " + state.tasks[sec].length; } }
+}
+
+function deleteTask(sec, id) { state.tasks[sec] = (state.tasks[sec]||[]).filter(function(t){ return t.id !== id; }); renderTaskList(sec); updateProgress(); saveData(); }
+function addTaskKey(e, sec) { if (e.key === "Enter") addTaskFromInput(e.target, sec); }
+function addTaskBtn(btn, sec) { addTaskFromInput(btn.previousElementSibling, sec); }
+function addTaskFromInput(input, sec) {
+  var text = input.value.trim(); if (!text) return;
+  if (!state.tasks[sec]) state.tasks[sec] = [];
+  state.tasks[sec].push({ id: sec + "_" + Date.now(), text:text, done:false });
+  input.value = ""; renderTaskList(sec); updateProgress(); saveData();
+}
+function toggleSec(hdr) { hdr.parentElement.classList.toggle("open"); }
+
+function syncProgress() {
+  var c = countAll();
+  var pct = c.total === 0 ? 0 : Math.round((c.done/c.total)*100);
+  fetch(SCRIPT_URL, { method:"POST", body:JSON.stringify({ action:"saveProgress", store:STORE, name:"Daman - MD", percent:pct, metrics:"" }) }).catch(function(){});
+}
+
+function renderChart() {
+  var days = ["Mon","Tue","Wed","Thu","Fri","Sat"];
+  var c = document.getElementById("mdChart"); c.innerHTML = "";
+  days.forEach(function(day, i) {
+    var val = state.weekly[i] || 0;
+    var wrap = document.createElement("div"); wrap.className = "bar-col";
+    wrap.innerHTML = "<span class='bar-pct'>" + (val>0?val+"%":"") + "</span><div class='bar-fill" + (val===0?" empty":"") + "' style='height:" + Math.max(val,val>0?4:0) + "px'></div><span class='bar-day'>" + day + "</span>";
+    c.appendChild(wrap);
+  });
+}
+
+function renderSelfNotes() {
+  var c = document.getElementById("selfNoteTasks"); c.innerHTML = "";
+  state.selfNotes.forEach(function(n) {
+    var item = document.createElement("div"); item.className = "task-item";
+    item.innerHTML = "<div class='task-chk" + (n.done?" chk":"") + "' onclick='toggleSelfNote(\"" + n.id + "\")'></div><div class='task-txt" + (n.done?" done":"") + "'>" + n.text + "</div><button class='task-del' onclick='deleteSelfNote(\"" + n.id + "\")'>&#10005;</button>";
+    c.appendChild(item);
+  });
+  updateProgress();
+}
+
+function addSelfNote() { var inp = document.getElementById("selfNoteInput"); var text = inp.value.trim(); if (!text) return; state.selfNotes.push({ id:"sn_"+Date.now(), text:text, done:false }); inp.value = ""; renderSelfNotes(); saveData(); }
+function toggleSelfNote(id) { var n = state.selfNotes.find(function(x){ return x.id===id; }); if (n) { n.done=!n.done; renderSelfNotes(); saveData(); } }
+function deleteSelfNote(id) { state.selfNotes = state.selfNotes.filter(function(x){ return x.id!==id; }); renderSelfNotes(); saveData(); }
+function saveNotes() { state.notes.today = document.getElementById("mdTodayNotes").value; state.notes.reminders = document.getElementById("mdReminders").value; saveData(); }
+
+function saveStrategy() {
+  state.strategy.focus = document.getElementById("s_focus").value;
+  state.strategy.watch = document.getElementById("s_watch").value;
+  state.strategy.direction = document.getElementById("s_direction").value;
+  state.strategy.people = document.getElementById("s_people").value;
+  saveData(); showToast("Strategy saved.");
+}
+
+function logDecision() {
+  var inp = document.getElementById("decisionInput"); var text = inp.value.trim(); if (!text) return;
+  var now = new Date();
+  var ts = now.toLocaleDateString("en-IN",{day:"2-digit",month:"short"}) + " " + now.toLocaleTimeString("en-IN",{hour:"2-digit",minute:"2-digit"});
+  state.decisions.unshift({ ts:ts, text:text }); inp.value = ""; saveData(); renderDecisions();
+}
+
+function renderDecisions() {
+  var c = document.getElementById("decisionsLog");
+  if (state.decisions.length === 0) { c.innerHTML = "<div class='empty'>No decisions logged yet</div>"; return; }
+  c.innerHTML = "";
+  state.decisions.forEach(function(d) { var e = document.createElement("div"); e.className = "dec-entry"; e.innerHTML = "<div class='dec-time'>" + d.ts + "</div><div class='dec-txt'>" + d.text + "</div>"; c.appendChild(e); });
+}
+
+function saveGoals() {
+  var week = getWeekLabel();
+  state.goals.unshift({ week:week, sales:document.getElementById("g_sales").value, orders:document.getElementById("g_orders").value, collections:document.getElementById("g_collections").value, shipments:document.getElementById("g_shipments").value, leads:document.getElementById("g_leads").value, team:document.getElementById("g_team").value });
+  if (state.goals.length > 12) state.goals = state.goals.slice(0,12);
+  saveData(); renderGoalHistory(); showToast("Goals saved for " + week);
+}
+
+function getWeekLabel() { var now = new Date(); var mon = new Date(now); mon.setDate(now.getDate()-((now.getDay()+6)%7)); return "Week of " + mon.toLocaleDateString("en-IN",{day:"2-digit",month:"short"}); }
+
+function renderGoalHistory() {
+  var c = document.getElementById("goalHistory");
+  if (state.goals.length === 0) { c.innerHTML = "<div class='empty'>No goals saved yet</div>"; return; }
+  c.innerHTML = "";
+  state.goals.forEach(function(g) {
+    var w = document.createElement("div"); w.className = "goal-week-row";
+    w.innerHTML = "<div class='gw-lbl'>" + g.week + "</div><div class='gw-items'><div class='gw-item'><div class='gw-item-lbl'>Sales</div><div class='gw-item-val'>Rs " + (g.sales||"-") + "</div></div><div class='gw-item'><div class='gw-item-lbl'>Orders</div><div class='gw-item-val'>" + (g.orders||"-") + "</div></div><div class='gw-item'><div class='gw-item-lbl'>Collections</div><div class='gw-item-val'>Rs " + (g.collections||"-") + "</div></div><div class='gw-item'><div class='gw-item-lbl'>Shipments</div><div class='gw-item-val'>" + (g.shipments||"-") + "</div></div><div class='gw-item'><div class='gw-item-lbl'>Leads</div><div class='gw-item-val'>" + (g.leads||"-") + "</div></div><div class='gw-item'><div class='gw-item-lbl'>Team %</div><div class='gw-item-val'>" + (g.team||"-") + "%</div></div></div>";
+    c.appendChild(w);
+  });
+}
+
+function saveAnalytics() {
+  state.analytics = state.analytics || {};
+  state.analytics.st = document.getElementById("a_st").value;
+  saveData(); showToast("Target saved.");
+  var st = parseFloat(state.analytics.st) || 0;
+  if (st > 0) {
+    fetch(SCRIPT_URL, {method:"POST", body:JSON.stringify({action:"saveMetric", store:"dt_daman", metric:"weeklyTarget", value:st})}).catch(function(){});
+  }
+  calcKPIs();
+}
+
+function loadAnalyticsInputs() {
+  var a = state.analytics; if (!a) return;
+  var el = document.getElementById("a_st"); if (el && a.st) el.value = a.st;
+  calcKPIs();
+  loadLiveMetrics();
+}
+
+function setEl(id, val) { var el = document.getElementById(id); if (el) el.textContent = val; }
+
+function loadLiveMetrics() {
+  fetch(SCRIPT_URL + "?action=getMetrics")
+    .then(function(r){ return r.json(); })
+    .then(function(data) {
+      if (!data) return;
+      // Cache in state so it persists when tab is reopened
+      state.liveMetrics = data;
+      renderLiveMetrics(data);
+    })
+    .catch(function(){ console.log('getMetrics failed'); });
+}
+
+function renderLiveMetrics(data) {
+  if (!data) return;
+  if (data.actualSales !== undefined) {
+    setEl("live_sales", "Rs " + Number(data.actualSales).toLocaleString("en-IN"));
+    setEl("live_sales_time", data.actualSalesTime ? "Updated " + data.actualSalesTime : "");
+    state.analytics = state.analytics || {};
+    state.analytics._as = data.actualSales;
+    calcKPIs();
+  }
+  if (data.inboundShipments !== undefined) {
+    setEl("live_shipments", data.inboundShipments + " inbound");
+    setEl("live_shipments_time", data.inboundShipmentsTime ? "Updated " + data.inboundShipmentsTime : "");
+  }
+  if (data.outboundShipments !== undefined) {
+    setEl("live_outbound", data.outboundShipments + " outbound");
+    setEl("live_outbound_time", data.outboundShipmentsTime ? "Updated " + data.outboundShipmentsTime : "");
+  }
+  // Command centre shipments card - always safe
+  var inb = data.inboundShipments !== undefined ? data.inboundShipments : "?";
+  var out = data.outboundShipments !== undefined ? data.outboundShipments : "?";
+  setEl("metric-shipments", inb + " \u2193 / " + out + " \u2191");
+  if (data.receivables !== undefined) {
+    setEl("live_receivables", "Rs " + Number(data.receivables).toLocaleString("en-IN"));
+    setEl("live_overdue", data.overdue !== undefined ? "Overdue: Rs " + Number(data.overdue).toLocaleString("en-IN") : "");
+    state.analytics = state.analytics || {};
+    state.analytics._tr = data.receivables;
+    state.analytics._or = data.overdue || 0;
+    calcKPIs();
+  }
+  if (data.payables !== undefined) {
+    setEl("live_payables", "Rs " + Number(data.payables).toLocaleString("en-IN"));
+    setEl("live_payables_time", data.payablesTime ? "Updated " + data.payablesTime : "");
+  }
+  if (data.activeLeads !== undefined) {
+    setEl("live_leads", data.activeLeads);
+    setEl("live_converted", data.leadsConverted !== undefined ? data.leadsConverted : "--");
+    setEl("live_leads_time", data.leadsTime ? "Updated " + data.leadsTime : "");
+    setEl("live_converted_time", data.leadsTime ? "Updated " + data.leadsTime : "");
+    state.analytics = state.analytics || {};
+    state.analytics._al = data.activeLeads;
+    state.analytics._lc = data.leadsConverted || 0;
+    calcKPIs();
+  }
+}
+
+function calcKPIs() {
+  var a = state.analytics || {};
+  var st = parseFloat(document.getElementById("a_st").value)||0;
+  var as = parseFloat(a._as)||0;
+  var tr = parseFloat(a._tr)||0;
+  var or = parseFloat(a._or)||0;
+  var al = parseFloat(a._al)||0;
+  var lc = parseFloat(a._lc)||0;
+  var salesAch = st>0?Math.round((as/st)*100):0;
+  var collRate = tr>0?Math.round(((tr-or)/tr)*100):0;
+  var leadConv = al>0?Math.round((lc/al)*100):0;
+  var overdueRisk = tr>0?Math.round((or/tr)*100):0;
+  document.getElementById("kpi1").textContent = salesAch + "%";
+  document.getElementById("kpi2").textContent = collRate + "%";
+  document.getElementById("kpi3").textContent = leadConv + "%";
+  document.getElementById("kpi4").textContent = overdueRisk + "%";
+  var work=[],well=[],urgent=[],opp=[];
+  if (salesAch<70) work.push("Sales at " + salesAch + "% of target - push hard this week");
+  if (overdueRisk>30) urgent.push("Overdue receivables at " + overdueRisk + "% - escalate collections now");
+  if (salesAch>=90) well.push("Sales tracking strong at " + salesAch + "% of target");
+  if (collRate>=85) well.push("Collection rate healthy at " + collRate + "%");
+  if (leadConv<30&&al>0) opp.push("Lead conversion at " + leadConv + "% - improve CRM follow-up cadence");
+  if (leadConv>=50) well.push("Lead conversion performing well at " + leadConv + "%");
+  if (overdueRisk<=10) well.push("Overdue risk low at " + overdueRisk + "% - good receivables management");
+  document.getElementById("ab_work").textContent = work.join(". ")||"Nothing critical flagged right now.";
+  document.getElementById("ab_well").textContent = well.join(". ")||"Enter numbers to see insights.";
+  document.getElementById("ab_urgent").textContent = urgent.join(". ")||"No urgent flags.";
+  document.getElementById("ab_opp").textContent = opp.join(". ")||"Enter numbers to see opportunities.";
+}
+
+function refreshCommand() {
+  setSyncDot("live");
+  fetch(SCRIPT_URL + "?action=getProgress")
+    .then(function(r){ return r.json(); })
+    .then(function(data) { setSyncDot("synced"); renderTeamGrid(data); renderMetrics(data); loadLiveMetrics(); showToast("Team data refreshed"); })
+    .catch(function() { setSyncDot("failed"); showToast("Could not reach server. Open from Google Drive."); });
+}
+
+function renderTeamGrid(data) {
+  var grid = document.getElementById("teamGrid"); grid.innerHTML = "";
+  Object.keys(EMPLOYEE_META).forEach(function(key) {
+    var meta = EMPLOYEE_META[key]; var row = data[key]; var pct = row?(row.percent||0):0;
+    var fc = pct>=80?"fill-high":pct>=50?"fill-mid":"fill-low";
+    var card = document.createElement("div"); card.className = "emp-card";
+    card.onclick = function(){ toggleEmpCard(card, key); };
+    var taskPreview = "<div class='emp-metric-txt'>" + pct + "% complete &mdash; click to see tasks</div>";
+    card.innerHTML = "<div class='emp-top'><div><div class='emp-name'>" + meta.name + "</div><div class='emp-role'>" + meta.role + "</div></div><div class='emp-pct'>" + pct + "%</div></div><div class='emp-bar'><div class='emp-bar-fill " + fc + "' style='width:" + pct + "%'></div></div><div class='emp-expand'>" + taskPreview + "<div class='emp-task-list' style='display:none;margin-top:10px;'></div></div>";
+    grid.appendChild(card);
+  });
+}
+
+function fetchEmpTasks(storeKey, taskList, name) {
+  taskList.innerHTML = "<div style='font-size:12px;color:var(--text-muted);padding:8px 0;'>Loading...</div>";
+  fetch(SCRIPT_URL + "?action=getEmployeeTasks&store=" + storeKey)
+    .then(function(r){ return r.json(); })
+    .then(function(tasks) {
+      if (!tasks || !tasks.length) {
+        taskList.innerHTML = "<div style='font-size:12px;color:var(--text-muted);padding:8px 0;'>No task data yet. Ask " + (name||'employee') + " to open their file.</div>";
+        return;
+      }
+      var doneCount = tasks.filter(function(t){ return t.done===true||t.done==='TRUE'||t.done==='true'; }).length;
+      var bySection = {};
+      var sectionOrder = [];
+      tasks.forEach(function(t) {
+        var sec = t.section || "Tasks";
+        if (!bySection[sec]) { bySection[sec] = []; sectionOrder.push(sec); }
+        bySection[sec].push(t);
+      });
+      var html = "<div style='display:flex;align-items:center;justify-content:space-between;margin-bottom:8px;'>";
+      html += "<span style='font-size:11px;color:var(--text-muted);'>" + doneCount + " of " + tasks.length + " done</span>";
+      html += "<button onclick='fetchEmpTasks(\"" + storeKey + "\",this.parentNode.parentNode,\"" + (name||'') + "\")' style='background:none;border:1px solid var(--border);border-radius:4px;color:var(--text-muted);font-size:10px;padding:2px 8px;cursor:pointer;'>&#8635; Refresh</button>";
+      html += "</div>";
+      sectionOrder.forEach(function(sec) {
+        html += "<div style='font-size:10px;color:var(--gold);text-transform:uppercase;letter-spacing:0.8px;margin:8px 0 4px;'>" + sec + "</div>";
+        bySection[sec].forEach(function(t) {
+          var isDone = t.done===true||t.done==='TRUE'||t.done==='true';
+          var doneStyle = isDone ? "text-decoration:line-through;opacity:0.45;" : "";
+          var icon = isDone ? "&#10003;" : "&#9675;";
+          var iconColor = isDone ? "color:#3dbf7e;" : "color:var(--text-muted);";
+          html += "<div style='display:flex;align-items:flex-start;gap:8px;padding:4px 0;border-bottom:1px solid rgba(255,255,255,0.04);'><span style='" + iconColor + "font-size:12px;flex-shrink:0;margin-top:1px;'>" + icon + "</span><span style='font-size:12px;" + doneStyle + "'>" + t.text + "</span></div>";
+        });
+      });
+      taskList.innerHTML = html;
+    })
+    .catch(function() {
+      taskList.innerHTML = "<div style='font-size:12px;color:var(--text-muted);padding:8px 0;'>Could not load. Check connection.</div>";
+    });
+}
+
+function toggleEmpCard(card, storeKey) {
+  var exp = card.querySelector(".emp-expand");
+  var taskList = card.querySelector(".emp-task-list");
+  var isExpanded = card.classList.contains("expanded");
+  if (!isExpanded) {
+    taskList.style.display = "block";
+    var meta = EMPLOYEE_META[storeKey] || {};
+    fetchEmpTasks(storeKey, taskList, meta.name || '');
+  } else {
+    taskList.style.display = "none";
+  }
+  exp.classList.toggle("show");
+  card.classList.toggle("expanded");
+}
+
+function renderMetrics(data) {
+  Object.keys(METRIC_MAP).forEach(function(k) { var row = data[k]; var el = document.getElementById(METRIC_MAP[k]); if (el) el.textContent = (row&&row.metrics&&row.metrics.trim())?row.metrics:"--"; });
+}
+
+function assignTask() {
+  var emp = document.getElementById("assignEmployee").value;
+  var task = document.getElementById("assignTask").value.trim();
+  if (!emp||!task) { showToast("Select an employee and enter a task."); return; }
+  var now = new Date();
+  var dateStr = now.toLocaleDateString("en-IN",{day:"2-digit",month:"short",year:"numeric"});
+  fetch(SCRIPT_URL, { method:"POST", body:JSON.stringify({ action:"assignTask", employee:emp, task:task, date:dateStr }) })
+    .then(function(r){ return r.json(); })
+    .then(function(res) {
+      var meta = EMPLOYEE_META[emp]||{name:emp};
+      state.assignments.unshift({ employee:emp, name:meta.name, task:task, date:dateStr, status:"pending", id:res.id });
+      saveData(); renderAssignHistory();
+      document.getElementById("assignTask").value = "";
+      document.getElementById("assignEmployee").value = "";
+      showToast("Task assigned to " + meta.name);
+    })
+    .catch(function(){ showToast("Failed to assign. Open from Google Drive."); });
+}
+
+function renderAssignHistory() {
+  var c = document.getElementById("assignHistory");
+  if (state.assignments.length === 0) { c.innerHTML = "<div class='empty'>No assignments yet</div>"; return; }
+  c.innerHTML = "";
+  var byPerson = {};
+  state.assignments.forEach(function(a) { if (!byPerson[a.name]) byPerson[a.name] = []; byPerson[a.name].push(a); });
+  Object.keys(byPerson).forEach(function(name) {
+    var glbl = document.createElement("span"); glbl.className = "assign-group-label"; glbl.textContent = name.toUpperCase(); c.appendChild(glbl);
+    byPerson[name].forEach(function(a) {
+      var card = document.createElement("div"); card.className = "assign-card";
+      card.innerHTML = "<div class='assign-card-chk" + (a.status==="done"?" chk":"") + "'></div><div class='assign-card-body'><div class='assign-card-task" + (a.status==="done"?" done-task":"") + "'>" + a.task + "</div><div class='assign-card-meta'>&#8594; " + (a.name||a.employee).toUpperCase() + " &bull; " + a.date + "</div></div><button class='assign-card-del'>&#10005;</button>";
+      // Tick = mark done
+      card.querySelector(".assign-card-chk").onclick = function(e) {
+        e.stopPropagation();
+        a.status = a.status === "done" ? "pending" : "done";
+        if (a.id) fetch(SCRIPT_URL, { method:"POST", body:JSON.stringify({ action:"markAssignmentDone", id:a.id }) }).catch(function(){});
+        saveData(); renderAssignHistory();
+      };
+      // X = delete completely
+      card.querySelector(".assign-card-del").onclick = function(e) {
+        e.stopPropagation();
+        state.assignments = state.assignments.filter(function(x){ return x.id !== a.id; });
+        if (a.id) fetch(SCRIPT_URL, { method:"POST", body:JSON.stringify({ action:"deleteAssignment", id:a.id }) }).catch(function(){});
+        saveData(); renderAssignHistory();
+      };
+      c.appendChild(card);
+    });
+  });
+}
+
+function newDay() {
+  var c = countAll(); var pct = c.total===0?0:Math.round((c.done/c.total)*100);
+  var today = new Date().getDay(); var dayIdx = today===0?5:today-1;
+  if (dayIdx>=0&&dayIdx<6) state.weekly[dayIdx] = pct;
+  Object.keys(state.tasks).forEach(function(k){ state.tasks[k].forEach(function(t){ t.done=false; }); });
+  state.selfNotes.forEach(function(n){ n.done=false; });
+  state.notes.today = ""; document.getElementById("mdTodayNotes").value = "";
+  saveData(); renderTasks(); renderSelfNotes(); renderChart();
+  showToast("New day started. Your tasks have been reset.");
+}
+
+function setDateChip() {
+  document.getElementById("dateChip").textContent = new Date().toLocaleDateString("en-IN",{weekday:"long",day:"numeric",month:"long",year:"numeric"});
+}
+
+function loadStrategyInputs() {
+  if (!state.strategy) return;
+  document.getElementById("s_focus").value = state.strategy.focus||"";
+  document.getElementById("s_watch").value = state.strategy.watch||"";
+  document.getElementById("s_direction").value = state.strategy.direction||"";
+  document.getElementById("s_people").value = state.strategy.people||"";
+}
+
+function getMDWeekDates() {
+  var today = new Date();
+  var dow = today.getDay();
+  var monday = new Date(today);
+  monday.setDate(today.getDate() - (dow === 0 ? 6 : dow - 1));
+  var dates = [];
+  var days = ['Mon','Tue','Wed','Thu','Fri','Sat'];
+  for (var i = 0; i < 6; i++) {
+    var d = new Date(monday);
+    d.setDate(monday.getDate() + i);
+    if (d <= today) dates.push({ label: days[i], dateStr: d.toISOString().slice(0,10) });
+  }
+  return dates;
+}
+
+function initHistoryTab() {
+  var empSel = document.getElementById('historyEmployee');
+  if (!empSel || empSel.options.length > 1) return;
+  Object.keys(EMPLOYEE_META).forEach(function(key) {
+    var opt = document.createElement('option');
+    opt.value = key;
+    opt.textContent = EMPLOYEE_META[key].name;
+    empSel.appendChild(opt);
+  });
+  var daySel = document.getElementById('historyDay');
+  getMDWeekDates().forEach(function(d) {
+    var opt = document.createElement('option');
+    opt.value = d.dateStr;
+    opt.textContent = d.label + ' — ' + d.dateStr;
+    daySel.appendChild(opt);
+  });
+}
+
+function loadHistoryTab() {
+  var store = document.getElementById('historyEmployee').value;
+  var date = document.getElementById('historyDay').value;
+  var result = document.getElementById('historyTabResult');
+  if (!store || !date) { result.innerHTML = ''; return; }
+  result.innerHTML = '<div style="font-size:13px;color:var(--text-muted);padding:16px 0;text-align:center;">Loading...</div>';
+  fetch(SCRIPT_URL + '?action=getHistory&store=' + store + '&date=' + date)
+    .then(function(r){ return r.json(); })
+    .then(function(tasks) {
+      if (!tasks || !tasks.length) {
+        result.innerHTML = '<div style="font-size:13px;color:var(--text-muted);padding:16px 0;text-align:center;">No data recorded for this day. Employee may not have used their file.</div>';
+        return;
+      }
+      var done = tasks.filter(function(t){ return t.done===true||t.done==="TRUE"||t.done==="true"; }).length;
+      var pct = Math.round(done/tasks.length*100);
+      var bySection = {};
+      tasks.forEach(function(t) {
+        var sec = t.section||'Tasks';
+        if (!bySection[sec]) bySection[sec] = [];
+        bySection[sec].push(t);
+      });
+      var html = '<div style="display:flex;align-items:center;gap:16px;padding:12px 16px;background:var(--s2);border-radius:8px;margin-bottom:16px;">';
+      html += '<div style="font-size:24px;font-weight:700;color:var(--accent);">' + pct + '%</div>';
+      html += '<div><div style="font-size:13px;color:var(--text);">' + EMPLOYEE_META[store].name + '</div>';
+      html += '<div style="font-size:11px;color:var(--text-muted);">' + done + ' of ' + tasks.length + ' tasks completed</div></div></div>';
+      Object.keys(bySection).forEach(function(sec) {
+        html += '<div style="font-size:10px;color:var(--gold);text-transform:uppercase;letter-spacing:0.8px;margin:12px 0 6px;">' + sec + '</div>';
+        bySection[sec].forEach(function(t) {
+          var isDone = t.done===true||t.done==="TRUE"||t.done==="true";
+          html += '<div style="display:flex;align-items:flex-start;gap:8px;padding:6px 0;border-bottom:1px solid rgba(255,255,255,0.05);font-size:13px;">';
+          html += '<span style="color:' + (isDone?'#3dbf7e':'rgba(255,255,255,0.25)') + ';flex-shrink:0;">' + (isDone?'&#10003;':'&#9675;') + '</span>';
+          html += '<span style="' + (isDone?'text-decoration:line-through;opacity:0.45;':'') + 'color:var(--text);">' + t.text + '</span></div>';
+        });
+      });
+      result.innerHTML = html;
+    })
+    .catch(function() {
+      result.innerHTML = '<div style="font-size:13px;color:var(--text-muted);padding:16px 0;text-align:center;">Could not load. Check connection.</div>';
+    });
+}
+
+function loadTeamAnalytics() {
+  var body = document.getElementById('teamAnalyticsBody');
+  body.innerHTML = '<div style="font-size:13px;color:var(--text-muted);padding:16px 0;text-align:center;">Loading team data...</div>';
+  fetch(SCRIPT_URL + '?action=getWeeklyAnalytics')
+    .then(function(r){ return r.json(); })
+    .then(function(data) {
+      if (!data || !Object.keys(data).length) {
+        body.innerHTML = '<div style="font-size:13px;color:var(--text-muted);padding:16px 0;text-align:center;">No historical data yet. Data accumulates after the first midnight reset.</div>';
+        return;
+      }
+      // Also get today's live data
+      fetch(SCRIPT_URL + '?action=getProgress')
+        .then(function(r2){ return r2.json(); })
+        .then(function(liveData) {
+          renderTeamAnalytics(data, liveData);
+        }).catch(function(){ renderTeamAnalytics(data, {}); });
+    })
+    .catch(function() {
+      body.innerHTML = '<div style="font-size:13px;color:var(--text-muted);padding:16px 0;text-align:center;">Could not load analytics. Check connection.</div>';
+    });
+}
+
+function renderTeamAnalytics(histData, liveData) {
+  var body = document.getElementById('teamAnalyticsBody');
+  var employees = Object.keys(EMPLOYEE_META);
+  var flags = [];
+  var stars = [];
+  var html = '<div style="display:grid;gap:10px;">';
+
+  employees.forEach(function(store) {
+    var meta = EMPLOYEE_META[store];
+    var hist = histData[store];
+    var live = liveData[store];
+    var livePct = live ? (live.percent||0) : 0;
+    var days = hist ? hist.days : [];
+    var allPcts = days.map(function(d){ return Number(d.percent)||0; });
+    if (livePct > 0) allPcts.push(livePct);
+    if (!allPcts.length) return;
+
+    var avg = Math.round(allPcts.reduce(function(a,b){return a+b;},0)/allPcts.length);
+    var trend = allPcts.length >= 2 ? allPcts[allPcts.length-1] - allPcts[0] : 0;
+    var trendIcon = trend > 5 ? '&#8593;' : trend < -5 ? '&#8595;' : '&#8596;';
+    var trendColor = trend > 5 ? '#3dbf7e' : trend < -5 ? '#e05555' : '#c9a84c';
+    var lowDays = allPcts.filter(function(p){ return p < 50; }).length;
+
+    if (lowDays >= 3) flags.push(meta.name + ' has been below 50% for ' + lowDays + ' days — follow up needed');
+    if (avg >= 80) stars.push(meta.name + ' averaging ' + avg + '%');
+
+    var barColor = avg >= 80 ? '#3dbf7e' : avg >= 50 ? '#c9a84c' : '#e05555';
+    html += '<div style="background:var(--s2);border:1px solid var(--border);border-radius:8px;padding:12px 16px;">';
+    html += '<div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px;">';
+    html += '<div><div style="font-size:13px;font-weight:500;color:var(--text);">' + meta.name + '</div>';
+    html += '<div style="font-size:11px;color:var(--text-muted);">' + meta.role + '</div></div>';
+    html += '<div style="text-align:right;"><div style="font-size:20px;font-weight:700;color:' + barColor + ';">' + avg + '%</div>';
+    html += '<div style="font-size:11px;color:' + trendColor + ';">' + trendIcon + ' trend</div></div></div>';
+    // Mini bar chart
+    html += '<div style="display:flex;align-items:flex-end;gap:4px;height:30px;">';
+    allPcts.forEach(function(p) {
+      var h = Math.max(3, Math.round(p * 0.28));
+      var c = p >= 80 ? '#3dbf7e' : p >= 50 ? '#c9a84c' : '#e05555';
+      html += '<div style="flex:1;height:' + h + 'px;background:' + c + ';border-radius:2px 2px 0 0;opacity:0.8;"></div>';
+    });
+    html += '</div></div>';
+  });
+
+  html += '</div>';
+
+  // Flags and stars
+  if (flags.length) {
+    html += '<div style="margin-top:16px;padding:12px 16px;background:rgba(224,85,85,0.1);border:1px solid rgba(224,85,85,0.25);border-radius:8px;">';
+    html += '<div style="font-size:11px;color:#e05555;text-transform:uppercase;letter-spacing:0.8px;margin-bottom:8px;">&#9888; Needs Attention</div>';
+    flags.forEach(function(f){ html += '<div style="font-size:13px;color:var(--text);padding:4px 0;">&#8226; ' + f + '</div>'; });
+    html += '</div>';
+  }
+  if (stars.length) {
+    html += '<div style="margin-top:12px;padding:12px 16px;background:rgba(61,191,126,0.1);border:1px solid rgba(61,191,126,0.25);border-radius:8px;">';
+    html += '<div style="font-size:11px;color:#3dbf7e;text-transform:uppercase;letter-spacing:0.8px;margin-bottom:8px;">&#9733; Doing Well</div>';
+    stars.forEach(function(s){ html += '<div style="font-size:13px;color:var(--text);padding:4px 0;">&#8226; ' + s + '</div>'; });
+    html += '</div>';
+  }
+
+  body.innerHTML = html;
+}
+
+function init() {
+  setDateChip();
+  loadData();
+  initTasks();
+  renderTasks();
+  renderSelfNotes();
+  renderChart();
+  renderDecisions();
+  renderGoalHistory();
+  renderAssignHistory();
+  loadStrategyInputs();
+  loadAnalyticsInputs();
+  if (state.notes) {
+    document.getElementById("mdTodayNotes").value = state.notes.today||"";
+    document.getElementById("mdReminders").value = state.notes.reminders||"";
+  }
+  refreshCommand();
+  initHistoryTab();
+  setInterval(refreshCommand, 3*60*1000);
+}
+
+init();
+</script>
+</body>
+</html>
