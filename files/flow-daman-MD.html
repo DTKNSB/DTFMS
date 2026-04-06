@@ -1003,7 +1003,7 @@ function fetchEmpTasks(storeKey, taskList, name) {
         taskList.innerHTML = "<div style='font-size:12px;color:var(--text-muted);padding:8px 0;'>No task data yet. Ask " + (name||'employee') + " to open their file.</div>";
         return;
       }
-      var doneCount = tasks.filter(function(t){ return t.done===true||t.done==='TRUE'||t.done==='true'; }).length;
+      var doneCount = tasks.filter(function(t){ return t.done && t.done!==false && t.done!=='FALSE' && t.done!=='false'; }).length;
       var bySection = {};
       var sectionOrder = [];
       tasks.forEach(function(t) {
@@ -1018,7 +1018,7 @@ function fetchEmpTasks(storeKey, taskList, name) {
       sectionOrder.forEach(function(sec) {
         html += "<div style='font-size:10px;color:var(--gold);text-transform:uppercase;letter-spacing:0.8px;margin:8px 0 4px;'>" + sec + "</div>";
         bySection[sec].forEach(function(t) {
-          var isDone = t.done===true||t.done==='TRUE'||t.done==='true';
+          var isDone = t.done && t.done!==false && t.done!=='FALSE' && t.done!=='false';
           var doneStyle = isDone ? "text-decoration:line-through;opacity:0.45;" : "";
           var icon = isDone ? "&#10003;" : "&#9675;";
           var iconColor = isDone ? "color:#3dbf7e;" : "color:var(--text-muted);";
@@ -1169,7 +1169,7 @@ function loadHistoryTab() {
         result.innerHTML = '<div style="font-size:13px;color:var(--text-muted);padding:16px 0;text-align:center;">No data recorded for this day. Employee may not have used their file.</div>';
         return;
       }
-      var done = tasks.filter(function(t){ return t.done===true||t.done==="TRUE"||t.done==="true"; }).length;
+      var done = tasks.filter(function(t){ return t.done && t.done!==false && t.done!=='FALSE' && t.done!=='false'; }).length;
       var pct = Math.round(done/tasks.length*100);
       var bySection = {};
       tasks.forEach(function(t) {
@@ -1184,7 +1184,7 @@ function loadHistoryTab() {
       Object.keys(bySection).forEach(function(sec) {
         html += '<div style="font-size:10px;color:var(--gold);text-transform:uppercase;letter-spacing:0.8px;margin:12px 0 6px;">' + sec + '</div>';
         bySection[sec].forEach(function(t) {
-          var isDone = t.done===true||t.done==="TRUE"||t.done==="true";
+          var isDone = t.done && t.done!==false && t.done!=='FALSE' && t.done!=='false';
           html += '<div style="display:flex;align-items:flex-start;gap:8px;padding:6px 0;border-bottom:1px solid rgba(255,255,255,0.05);font-size:13px;">';
           html += '<span style="color:' + (isDone?'#3dbf7e':'rgba(255,255,255,0.25)') + ';flex-shrink:0;">' + (isDone?'&#10003;':'&#9675;') + '</span>';
           html += '<span style="' + (isDone?'text-decoration:line-through;opacity:0.45;':'') + 'color:var(--text);">' + t.text + '</span></div>';
